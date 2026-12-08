@@ -1,5 +1,5 @@
 // UI check: screenshots every screen in ?mock=1 mode at phone and desktop sizes, plays the stamp
-// animation and swipe, and fails on console errors. Usage: node tools/ui/shots.mjs [outDir]
+// animation and swipe, and fails on console errors. Usage: [THEME=light] node tools/ui/shots.mjs [outDir]
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 
@@ -10,7 +10,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const errors = [];
 
 const page = async (w, h) => {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: process.env.THEME === 'light' ? 'light' : 'dark' });
   const p = await ctx.newPage();
   p.on('console', (m) => m.type() === 'error' && errors.push(`${p.url()}: ${m.text()}`));
   p.on('pageerror', (e) => errors.push(`${p.url()}: ${e.message}`));

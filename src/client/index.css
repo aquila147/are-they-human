@@ -28,8 +28,39 @@
   --indigo-dark: #2c3d85;
   --indigo-light: #a7b6f2;
   --gold: #e5a93a;
+  --text: #eef3f4;
+  --tile-bg: #22383f;
+  --tile-fg: #eef3f4;
+  --glue-bg: #a3b8bf;
+  --good: #7fd17a;
+  --danger: #ff8b60;
   --pixel: 'Pixelify Sans', monospace;
   --mono: 'Silkscreen', monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+/* Day shift: light theme. Follows Reddit / the OS via theme.ts, or the Settings choice. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #dfe7e9;
+  --panel: #f3f7f8;
+  --panel-2: #c9d6d9;
+  --panel-3: #a9bcc1;
+  --muted: #4b636a;
+  --muted-2: #5a7279;
+  --soft: #24363b;
+  --text: #0c171a;
+  --tile-bg: #ffffff;
+  --tile-fg: #0c171a;
+  --glue-bg: #c9d6d9;
+  --paper: #fbfcfc;
+  --good: #2f8a2a;
+  --danger: #c43500;
+  --orange: #e03d00;
+  --orange-light: #c43500;
+  --indigo-light: #3a50b0;
 }
 
 html,
@@ -42,7 +73,7 @@ body,
 
 body {
   font-family: var(--pixel);
-  color: var(--paper);
+  color: var(--text);
   -webkit-font-smoothing: none;
   overscroll-behavior: none;
 }
@@ -96,7 +127,7 @@ button {
 }
 .steps .done {
   background: var(--panel-2);
-  color: var(--paper);
+  color: var(--text);
 }
 .steps .now {
   background: var(--orange);
@@ -137,7 +168,7 @@ button {
 .btn-dark {
   font-weight: 600;
   font-size: 17px;
-  color: var(--paper);
+  color: var(--text);
   background: var(--panel);
   box-shadow:
     0 0 0 3px var(--ink-2),
@@ -201,8 +232,8 @@ button {
 .tile {
   font-family: var(--pixel);
   font-size: 15px;
-  color: var(--paper);
-  background: var(--panel-2);
+  color: var(--tile-fg);
+  background: var(--tile-bg);
   border: 0;
   padding: 5px 7px;
   min-height: 32px;
@@ -212,11 +243,11 @@ button {
 }
 .tile.glue {
   color: var(--ink);
-  background: var(--muted);
+  background: var(--glue-bg);
 }
 .tile.facedown {
   color: transparent;
-  background: repeating-linear-gradient(45deg, #2f4a52 0 4px, #22383f 4px 8px);
+  background: repeating-linear-gradient(45deg, var(--panel-3) 0 4px, var(--panel-2) 4px 8px);
   min-width: 44px;
 }
 .tile:active {
@@ -470,7 +501,7 @@ button {
   animation: tt-rise 200ms ease-out both;
 }
 .toast.err {
-  background: var(--orange-light);
+  background: #ff8b60;
 }
 .skel {
   background: var(--panel);
@@ -506,7 +537,7 @@ button {
   bottom: 0;
   margin: 0 -16px -18px;
   padding: 12px 16px 18px;
-  background: linear-gradient(180deg, rgba(15, 27, 31, 0) 0, var(--bg) 12px);
+  background: linear-gradient(180deg, transparent 0, var(--bg) 12px);
   z-index: 5;
 }
 .hide-narrow {

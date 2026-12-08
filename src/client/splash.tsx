@@ -1,4 +1,5 @@
 import './index.css';
+import './theme';
 
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
