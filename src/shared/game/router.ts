@@ -10,7 +10,7 @@ import type {
   StateResponse,
   VerdictRequest,
   VerdictResponse,
-} from '../../shared/api';
+} from '../api';
 import {
   fileVerdict,
   forgetMe,
@@ -24,7 +24,7 @@ import {
   writeLine,
   channelFor,
   type Ctx,
-} from '../core/game';
+} from './game';
 
 /** Everything the API needs from Devvit, injectable so tests can run the same router. */
 export type ApiDeps = {

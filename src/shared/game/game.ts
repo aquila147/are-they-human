@@ -11,8 +11,8 @@ import type {
   RevealPayload,
   SplashResponse,
   StateResponse,
-} from '../../shared/api';
-import { contentFor, contentIndex, CONTENT, isGlue, lineText } from '../../shared/content';
+} from '../api';
+import { contentFor, contentIndex, CONTENT, isGlue, lineText } from '../content';
 import {
   blendRate,
   caseNumber,
@@ -36,7 +36,7 @@ import {
   type CallOutcome,
   type Special,
   type Stamp,
-} from '../../shared/rules';
+} from '../rules';
 import type { Store } from './store';
 
 export const LIVE = 'live';

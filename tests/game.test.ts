@@ -35,13 +35,13 @@ vi.mock('../src/shared/seed-lines.generated', () => {
   };
 });
 
-const { createMemoryStore } = await import('../src/server/core/memory-store');
-const game = await import('../src/server/core/game');
-const { createApi } = await import('../src/server/routes/api');
+const { createMemoryStore } = await import('../src/shared/game/memory-store');
+const game = await import('../src/shared/game/game');
+const { createApi } = await import('../src/shared/game/router');
 const { contentFor } = await import('../src/shared/content');
 const { dayNumber, specialFor } = await import('../src/shared/rules');
-type Ctx = import('../src/server/core/game').Ctx;
-type Store = import('../src/server/core/store').Store;
+type Ctx = import('../src/shared/game/game').Ctx;
+type Store = import('../src/shared/game/store').Store;
 
 const DEC = (d: number) => dayNumber(Date.UTC(2026, 11, d));
 const at = (day: number) => day * 86_400_000 + 3_600_000;

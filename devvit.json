@@ -5,10 +5,13 @@
     "dir": "dist/client",
     "entrypoints": {
       "default": {
-        "inline": true,
-        "entry": "splash.html"
+        "entry": "splash.html",
+        "height": "tall"
       },
       "game": {
+        "entry": "game.html"
+      },
+      "_direct_launch": {
         "entry": "game.html"
       }
     }
@@ -17,29 +20,52 @@
     "dir": "dist/server",
     "entry": "index.cjs"
   },
+  "permissions": {
+    "redis": true,
+    "realtime": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "imposter-syndrome",
+        "label": "Imposter Syndrome: post today's case file",
+        "description": "Creates today's daily post if it doesn't exist yet",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
       },
       {
-        "label": "Example form",
-        "description": "Show a simple form",
+        "label": "Create demo post: Special Assignment…",
+        "description": "Pick a twist; creates a separate demo post",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
+        "endpoint": "/internal/menu/demo-special"
       }
     ]
   },
   "forms": {
-    "exampleForm": "/internal/form/example-submit"
+    "demoSpecialForm": "/internal/form/demo-special-submit"
   },
   "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onPostDelete": "/internal/triggers/on-post-delete",
+    "onCommentDelete": "/internal/triggers/on-comment-delete"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "0 0 * * *"
+      },
+      "bloopers": {
+        "endpoint": "/internal/scheduler/bloopers",
+        "cron": "5 0 * * 0"
+      }
+    }
   },
   "scripts": {
     "dev": "vite build --watch",

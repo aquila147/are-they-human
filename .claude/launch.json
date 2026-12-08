@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mock", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--config", "vite.mock.config.ts"], "port": 5199 }
+  ]
+}
