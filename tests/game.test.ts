@@ -181,6 +181,18 @@ describe('lineup builder', () => {
   });
 });
 
+describe('friday teaser', () => {
+  it('names the next Saturday twist', () => {
+    expect(game.fridayTeaser(specialFor(DEC(12)))).toBe(
+      'Tomorrow: sealed orders.'
+    );
+    expect(game.fridayTeaser(specialFor(DEC(19)))).toMatch(/Telegram/);
+    expect(game.fridayTeaser(specialFor(DEC(26)))).toMatch(/Reverse Turing/);
+    expect(game.fridayTeaser(specialFor(DEC(26) + 7))).toMatch(/Blackout/);
+    expect(game.fridayTeaser('none')).toBeNull();
+  });
+});
+
 describe('writing', () => {
   it('validates tiles and allows one line per day', async () => {
     const D = DEC(9);
@@ -303,6 +315,7 @@ describe('integration: 30 inspectors over 3 days through the Hono API', () => {
         const st = await call<State>('GET', '/state');
         expect(st.status).toBe('ok');
         if (W === DEC(11)) expect(st.teaser).toBe('Tomorrow: sealed orders.');
+        if (W === DEC(12)) expect(st.teaser).toBeNull();
         if (W === DEC(12)) expect(st.special).toBe('paranoia');
         const w = await call<{ status: string; lineup: unknown[] | null }>(
           'POST',
