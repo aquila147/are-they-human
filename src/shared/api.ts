@@ -89,6 +89,9 @@ export type StateResponse = {
   teaser: string | null;
   myLine: { text: string; credit: boolean } | null;
   creditDefault: boolean;
+  /** "Show my rank as flair" (default on). */
+  flairOn: boolean;
+  subreddit: string | null;
   lineup: LineView[] | null;
   reveal: RevealPayload | null;
   yesterdayLine: MyLineVerdict | null;
@@ -128,6 +131,9 @@ export type VerdictResponse = {
   allTime: number;
   yesterdayLine: MyLineVerdict | null;
 };
+
+export type FlairRequest = { on: boolean };
+export type FlairResponse = { status: 'ok'; on: boolean; text: string | null };
 
 export type BoardRow = {
   place: number;

@@ -3,11 +3,18 @@ import type { TriggerResponse } from '@devvit/web/shared';
 import { redis } from '@devvit/web/server';
 import { keys } from '../../shared/game/game';
 import { createDailyPost } from '../core/post';
+import { ensureFlairTemplates } from '../core/flair';
 
 export const triggers = new Hono();
 
 triggers.post('/on-app-install', async (c) => {
   try {
+    try {
+      const ids = await ensureFlairTemplates();
+      console.log(`[trigger] rank flair templates ready: ${Object.keys(ids).length}`);
+    } catch (err) {
+      console.error('[trigger] flair templates failed', err);
+    }
     const { id, created } = await createDailyPost();
     console.log(`[trigger] daily post ${created ? 'created' : 'exists'}: ${id}`);
     return c.json<TriggerResponse>({ status: 'success', message: `Case file posted: ${id}` }, 200);

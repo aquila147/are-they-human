@@ -7,6 +7,7 @@ import { menu } from './routes/menu';
 import { scheduler } from './routes/scheduler';
 import { triggers } from './routes/triggers';
 import { ensurePinned, resolvePost } from './core/post';
+import { clearRankFlair, setRankFlair } from './core/flair';
 
 const app = new Hono();
 const internal = new Hono();
@@ -22,7 +23,7 @@ const api = createApi({
     const uid = context.userId;
     let username: string | undefined = context.username;
     if (uid && !username) username = (await reddit.getCurrentUsername()) ?? undefined;
-    return { store: redis, post, uid, username, now: Date.now() };
+    return { store: redis, post, uid, username, now: Date.now(), subreddit: context.subredditName };
   },
   broadcast: async (channel, count) => {
     await realtime.send(channel, { count });
@@ -32,6 +33,16 @@ const api = createApi({
     if (!postId) throw new Error('No post for this score.');
     const pinned = await ensurePinned(postId);
     await reddit.submitComment({ id: pinned as `t1_${string}`, text, runAs: 'USER' });
+  },
+  flair: {
+    set: async (ctx, title, text) => {
+      if (!ctx.username) throw new Error('No username for flair');
+      await setRankFlair(ctx.username, title, text);
+    },
+    clear: async (ctx) => {
+      if (!ctx.username) throw new Error('No username for flair');
+      await clearRankFlair(ctx.username);
+    },
   },
 });
 
