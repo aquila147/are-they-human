@@ -20,6 +20,7 @@ Come back tomorrow: your line goes into tomorrow's lineup, and the ranks only cl
 
 - **A new case file every day** at 00:00 UTC (08:00 SGT), posted automatically with 14 days of prompts and tile banks on rotation.
 - **Stamp animation and swipe**: slam, ink flecks, desk shake, slide-out, next file drops in. Swipe the card (it follows your finger) or tap the stamps. Keyboard arrows work too. Respects `prefers-reduced-motion`.
+- **Rank badges as user flair**: your rank shows next to your name in the subreddit ("Senior Inspector · 7 days"), set on your first verdict and on every promotion. Opt out in Settings.
 - **Day shift / Night shift**: a light and a dark theme that follow Reddit's light/dark toggle, with an Auto / Day shift / Night shift choice in Settings.
 - **Ranks and promotions**: Trainee → Inspector → Senior Inspector → Chief Inspector → Director of Verification, based on days on duty and accuracy, with a *PROMOTED* stamp moment.
 - **Streaks**: days on duty and your current streak, keyed off the post's UTC day.
@@ -56,6 +57,7 @@ The human seed lines in [`content/human-seed-lines.md`](content/human-seed-lines
 | Menu items + forms (create today's post, demo Special Assignment) | `src/server/routes/menu.ts`, `forms.ts` |
 | Triggers (`onAppInstall`, `onPostDelete`, `onCommentDelete`) | `src/server/routes/triggers.ts` |
 | Pinned, distinguished comments; flair; text posts | `src/server/core/post.ts`, `scheduler.ts` |
+| User flair (rank badges, mod-only templates) | `src/server/core/flair.ts` |
 
 ## Project layout
 
