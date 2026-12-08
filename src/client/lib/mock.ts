@@ -22,11 +22,14 @@ const ctxFor = (uid: string, day: number) => ({
   post: { ns, day, forced: forced ?? undefined, postId: 't3_mock' },
 });
 
+// Sample data only: placeholder players reuse variations of the day's sample phrases.
 const randTiles = (uid: string, day: number) => {
-  const bank = contentFor(day).tiles.length;
+  const c = contentFor(day);
   const h = hashString(uid + day);
-  const n = 3 + (h % 5);
-  return Array.from({ length: n }, (_, i) => hashString(`${uid}:${day}:${i}`) % bank);
+  const base = c.aiLines[h % c.aiLines.length]!;
+  const extra = ['honestly', 'lol', 'idk', 'ngl', 'anyway'].filter((t) => c.tiles.includes(t));
+  const line = h % 3 === 0 ? [...base, extra[h % extra.length]!] : h % 3 === 1 ? base.slice(0, Math.max(2, base.length - 1)) : base;
+  return line.map((t) => c.tiles.indexOf(t)).filter((i) => i >= 0);
 };
 
 const play = async (uid: string, day: number, skill: number) => {

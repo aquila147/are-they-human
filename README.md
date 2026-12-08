@@ -6,6 +6,8 @@ Built with [Devvit Web](https://developers.reddit.com/docs) for the Reddit *Game
 
 ![Feed card, writing, judging and the reveal](docs/hero.png)
 
+*Screenshots from the dev harness with sample data.*
+
 ## How to play
 
 1. **Write.** Today's prompt (say, *"What's a smell that instantly takes you back?"*) comes with about 40 word tiles. Tap tiles to build one line (2–12 tiles, reuse allowed) that proves you're human. A bot got exactly the same tiles.
