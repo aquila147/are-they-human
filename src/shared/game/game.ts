@@ -12,7 +12,13 @@ import type {
   SplashResponse,
   StateResponse,
 } from '../api';
-import { contentFor, contentIndex, CONTENT, isGlue, lineText } from '../content';
+import {
+  contentFor,
+  contentIndex,
+  CONTENT,
+  isGlue,
+  lineText,
+} from '../content';
 import {
   blendRate,
   caseNumber,
@@ -61,6 +67,8 @@ export type Ctx = {
   uid: string | undefined;
   username: string | undefined;
   now: number;
+  /** Subreddit the post lives in (for copy like "your badge is now on r/..."). */
+  subreddit?: string;
 };
 
 export class GameError extends Error {
@@ -73,7 +81,8 @@ export class GameError extends Error {
 }
 
 // ---------- keys ----------
-const dk = (ns: string, day: number, ...rest: string[]) => [ns, String(day), ...rest].join(':');
+const dk = (ns: string, day: number, ...rest: string[]) =>
+  [ns, String(day), ...rest].join(':');
 export const keys = {
   line: (id: string) => `line:${id}`,
   players: (ns: string, d: number) => dk(ns, d, 'players'),
@@ -81,7 +90,8 @@ export const keys = {
   rating: (ns: string, d: number) => dk(ns, d, 'rating'),
   lineup: (ns: string, d: number, uid: string) => dk(ns, d, 'lineup', uid),
   verdict: (ns: string, d: number, uid: string) => dk(ns, d, 'verdict', uid),
-  verdictLock: (ns: string, d: number, uid: string) => dk(ns, d, 'verdictlock', uid),
+  verdictLock: (ns: string, d: number, uid: string) =>
+    dk(ns, d, 'verdictlock', uid),
   lb: (ns: string, d: number) => dk(ns, d, 'lb'),
   count: (ns: string, d: number) => dk(ns, d, 'count'),
   accusedAny: (ns: string, d: number) => dk(ns, d, 'accusedAny'),
@@ -98,17 +108,37 @@ export const keys = {
   report: (lineId: string, uid: string) => `report:${lineId}:${uid}`,
 };
 
-export const playerLineId = (ns: string, d: number, uid: string) => dk(ns, d, 'p', uid);
-const staticLineId = (ns: string, d: number, kind: 'ai' | 'seed', cday: number, i: number) =>
-  dk(ns, d, kind, String(cday), String(i));
+export const playerLineId = (ns: string, d: number, uid: string) =>
+  dk(ns, d, 'p', uid);
+const staticLineId = (
+  ns: string,
+  d: number,
+  kind: 'ai' | 'seed',
+  cday: number,
+  i: number
+) => dk(ns, d, kind, String(cday), String(i));
 
-export const specialOf = (post: PostInfo, day: number): Special => post.forced ?? specialFor(day);
+export const specialOf = (post: PostInfo, day: number): Special =>
+  post.forced ?? specialFor(day);
 
 export const channelFor = (post: PostInfo) =>
   `count_${post.ns.replace(/[^a-zA-Z0-9]/g, '')}_${post.day}`;
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MON = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 export const dateLabel = (day: number) => {
   const d = new Date(day * 86_400_000);
   return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`;
@@ -128,7 +158,10 @@ type LineHash = {
   reports: number;
 };
 
-const readLine = async (store: Store, id: string): Promise<LineHash | undefined> => {
+const readLine = async (
+  store: Store,
+  id: string
+): Promise<LineHash | undefined> => {
   const h = await store.hGetAll(keys.line(id));
   if (!h || !h.kind) return undefined;
   const kind = h.kind === 'ai' || h.kind === 'seed' ? h.kind : 'player';
@@ -146,9 +179,15 @@ const readLine = async (store: Store, id: string): Promise<LineHash | undefined>
   };
 };
 
-const ensureStaticLine = async (store: Store, id: string, kind: 'ai' | 'seed', tiles: string[]) => {
+const ensureStaticLine = async (
+  store: Store,
+  id: string,
+  kind: 'ai' | 'seed',
+  tiles: string[]
+) => {
   const existing = await store.hGet(keys.line(id), 'kind');
-  if (!existing) await store.hSet(keys.line(id), { kind, tiles: JSON.stringify(tiles) });
+  if (!existing)
+    await store.hSet(keys.line(id), { kind, tiles: JSON.stringify(tiles) });
 };
 
 export const authorLabel = (l: LineHash): string => {
@@ -176,9 +215,14 @@ type UserStats = {
   total: number;
   credit: boolean;
   badge: string;
+  /** Player turned "Show my rank as flair" off. */
+  flairOff: boolean;
 };
 
-const readUser = async (store: Store, uid: string | undefined): Promise<UserStats> => {
+const readUser = async (
+  store: Store,
+  uid: string | undefined
+): Promise<UserStats> => {
   const h = uid ? await store.hGetAll(keys.user(uid)) : {};
   return {
     daysOnDuty: Number(h.daysOnDuty ?? 0),
@@ -188,6 +232,7 @@ const readUser = async (store: Store, uid: string | undefined): Promise<UserStat
     total: Number(h.total ?? 0),
     credit: h.credit === '1',
     badge: h.badge ?? '',
+    flairOff: h.flairOff === '1',
   };
 };
 
@@ -214,7 +259,10 @@ const lineupDayOf = (W: number) => W - 1;
 const reverseSeedPool = (D: number, maxLen: number) => {
   const cday = contentIndex(D);
   const pool: { cday: number; i: number; tiles: string[] }[] = [];
-  const order = [cday, ...CONTENT.map((c) => c.index).filter((i) => i !== cday)];
+  const order = [
+    cday,
+    ...CONTENT.map((c) => c.index).filter((i) => i !== cday),
+  ];
   for (const c of order) {
     CONTENT[c]!.seedLines.forEach((tiles, i) => {
       if (tiles.length <= maxLen) pool.push({ cday: c, i, tiles });
@@ -223,7 +271,10 @@ const reverseSeedPool = (D: number, maxLen: number) => {
   return pool;
 };
 
-export const getOrBuildLineup = async (c: Ctx, W: number): Promise<StoredLineup | null> => {
+export const getOrBuildLineup = async (
+  c: Ctx,
+  W: number
+): Promise<StoredLineup | null> => {
   const { store, post } = c;
   const uid = c.uid;
   if (!uid) return null;
@@ -240,7 +291,9 @@ export const getOrBuildLineup = async (c: Ctx, W: number): Promise<StoredLineup 
   const own = playerLineId(post.ns, D, uid);
 
   // Player lines from D, fewest votes first, never your own, never hidden by reports.
-  const players = (await store.zRange(keys.players(post.ns, D), 0, -1, { by: 'rank' }))
+  const players = (
+    await store.zRange(keys.players(post.ns, D), 0, -1, { by: 'rank' })
+  )
     .map((m) => m.member)
     .filter((id) => id !== own);
   const playerInfo: { id: string; votes: number }[] = [];
@@ -249,7 +302,9 @@ export const getOrBuildLineup = async (c: Ctx, W: number): Promise<StoredLineup 
     if (!l || l.reports >= REPORT_HIDE) continue;
     playerInfo.push({ id, votes: l.clears + l.accusations });
   }
-  const shuffledPlayers = seededShuffle(playerInfo, seed ^ 0x5bd1e995).sort((a, b) => a.votes - b.votes);
+  const shuffledPlayers = seededShuffle(playerInfo, seed ^ 0x5bd1e995).sort(
+    (a, b) => a.votes - b.votes
+  );
 
   type Cand = { id: string; kind: 'ai' | 'seed'; tiles: string[] };
   let impPool: Cand[];
@@ -261,22 +316,40 @@ export const getOrBuildLineup = async (c: Ctx, W: number): Promise<StoredLineup 
       tiles: s.tiles,
     }));
     fillPool = cd.aiLines
-      .map((tiles, i) => ({ id: staticLineId(post.ns, D, 'ai', cd.index, i), kind: 'ai' as const, tiles }))
+      .map((tiles, i) => ({
+        id: staticLineId(post.ns, D, 'ai', cd.index, i),
+        kind: 'ai' as const,
+        tiles,
+      }))
       .filter((x) => x.tiles.length <= maxLen);
   } else {
     impPool = cd.aiLines
-      .map((tiles, i) => ({ id: staticLineId(post.ns, D, 'ai', cd.index, i), kind: 'ai' as const, tiles }))
+      .map((tiles, i) => ({
+        id: staticLineId(post.ns, D, 'ai', cd.index, i),
+        kind: 'ai' as const,
+        tiles,
+      }))
       .filter((x) => x.tiles.length <= maxLen);
     fillPool = cd.seedLines
-      .map((tiles, i) => ({ id: staticLineId(post.ns, D, 'seed', cd.index, i), kind: 'seed' as const, tiles }))
+      .map((tiles, i) => ({
+        id: staticLineId(post.ns, D, 'seed', cd.index, i),
+        kind: 'seed' as const,
+        tiles,
+      }))
       .filter((x) => x.tiles.length <= maxLen);
   }
   const nImp = Math.min(wantImp, impPool.length);
   const imposters = seededShuffle(impPool, seed).slice(0, nImp);
   const regNeeded = LINEUP_SIZE - nImp;
-  const regulars: string[] = shuffledPlayers.slice(0, regNeeded).map((p) => p.id);
-  const fill = seededShuffle(fillPool, seed ^ 0x9e3779b9).slice(0, regNeeded - regulars.length);
-  for (const f of [...imposters, ...fill]) await ensureStaticLine(store, f.id, f.kind, f.tiles);
+  const regulars: string[] = shuffledPlayers
+    .slice(0, regNeeded)
+    .map((p) => p.id);
+  const fill = seededShuffle(fillPool, seed ^ 0x9e3779b9).slice(
+    0,
+    regNeeded - regulars.length
+  );
+  for (const f of [...imposters, ...fill])
+    await ensureStaticLine(store, f.id, f.kind, f.tiles);
 
   const all = [
     ...regulars.map((id) => ({ id, imp: false })),
@@ -285,15 +358,24 @@ export const getOrBuildLineup = async (c: Ctx, W: number): Promise<StoredLineup 
   ];
   if (all.length < MIN_LINEUP) return null; // quiet office; not stored so it can fill later
   const mixed = seededShuffle(all, seed ^ 0x2545f491);
-  const lineup: StoredLineup = { ids: mixed.map((x) => x.id), imp: mixed.map((x) => x.imp), special };
+  const lineup: StoredLineup = {
+    ids: mixed.map((x) => x.id),
+    imp: mixed.map((x) => x.imp),
+    special,
+  };
   await store.set(key, JSON.stringify(lineup));
   return lineup;
 };
 
 /** Ids sent to the client are opaque per user so they never reveal a line's kind. */
-export const opaqueId = (id: string, uid: string) => hashString(`${id}|${uid}`).toString(36);
+export const opaqueId = (id: string, uid: string) =>
+  hashString(`${id}|${uid}`).toString(36);
 
-const lineupViews = async (store: Store, lu: StoredLineup, uid: string): Promise<LineView[]> => {
+const lineupViews = async (
+  store: Store,
+  lu: StoredLineup,
+  uid: string
+): Promise<LineView[]> => {
   const out: LineView[] = [];
   for (const id of lu.ids) {
     const l = await readLine(store, id);
@@ -308,9 +390,11 @@ export const writeLine = async (c: Ctx, tileIdx: number[], credit: boolean) => {
   const uid = c.uid;
   if (!uid) throw new GameError('Log in to clock in.', 401);
   const W = post.day;
-  if (!post.forced && post.ns === LIVE && W < dayNumber(c.now)) throw new GameError('This case file is closed.');
+  if (!post.forced && post.ns === LIVE && W < dayNumber(c.now))
+    throw new GameError('This case file is closed.');
   const id = playerLineId(post.ns, W, uid);
-  if (await store.hGet(keys.line(id), 'kind')) throw new GameError('You already filed a line today.');
+  if (await store.hGet(keys.line(id), 'kind'))
+    throw new GameError('You already filed a line today.');
   const special = specialOf(post, W);
   const bank = contentFor(W).tiles;
   if (!Array.isArray(tileIdx)) throw new GameError('Bad tiles.');
@@ -318,7 +402,8 @@ export const writeLine = async (c: Ctx, tileIdx: number[], credit: boolean) => {
     throw new GameError(`Use ${MIN_TILES} to ${maxTiles(special)} tiles.`);
   const tiles: string[] = [];
   for (const i of tileIdx) {
-    if (!Number.isInteger(i) || i < 0 || i >= bank.length) throw new GameError('Unknown tile.');
+    if (!Number.isInteger(i) || i < 0 || i >= bank.length)
+      throw new GameError('Unknown tile.');
     tiles.push(bank[i]!);
   }
   const badge = await badgeFor(store, uid);
@@ -338,7 +423,10 @@ export const writeLine = async (c: Ctx, tileIdx: number[], credit: boolean) => {
   await store.zAdd(keys.userLines(uid), { member: id, score: W });
   await store.hSet(keys.user(uid), { credit: credit ? '1' : '0' });
   const lu = await getOrBuildLineup(c, W);
-  return { text: lineText(tiles), lineup: lu ? await lineupViews(store, lu, uid) : null };
+  return {
+    text: lineText(tiles),
+    lineup: lu ? await lineupViews(store, lu, uid) : null,
+  };
 };
 
 // ---------- crowns ----------
@@ -358,19 +446,34 @@ export const crownsFor = async (
 ): Promise<{ mostHuman: Crown | null; robot: Crown | null }> => {
   if (final) {
     const cached = await store.get(keys.crowns(ns, D));
-    if (cached) return JSON.parse(cached) as { mostHuman: Crown | null; robot: Crown | null };
+    if (cached)
+      return JSON.parse(cached) as {
+        mostHuman: Crown | null;
+        robot: Crown | null;
+      };
   }
   const pick = async (reverse: boolean) => {
-    const list = await store.zRange(keys.rating(ns, D), 0, 49, { by: 'rank', reverse });
+    const list = await store.zRange(keys.rating(ns, D), 0, 49, {
+      by: 'rank',
+      reverse,
+    });
     for (const m of list) {
       const l = await readLine(store, m.member);
-      if (l && l.reports < REPORT_HIDE && l.clears + l.accusations >= MIN_CROWN_VOTES) return lineCrown(l);
+      if (
+        l &&
+        l.reports < REPORT_HIDE &&
+        l.clears + l.accusations >= MIN_CROWN_VOTES
+      )
+        return lineCrown(l);
     }
     return null;
   };
   const mostHuman = await pick(true);
   const robot = await pick(false);
-  const res = { mostHuman, robot: robot && mostHuman && robot.text === mostHuman.text ? null : robot };
+  const res = {
+    mostHuman,
+    robot: robot && mostHuman && robot.text === mostHuman.text ? null : robot,
+  };
   if (final) await store.set(keys.crowns(ns, D), JSON.stringify(res));
   return res;
 };
@@ -391,7 +494,12 @@ const placeOf = async (store: Store, key: string, member: string) => {
   return { place: r === undefined ? of : of - r, of };
 };
 
-const buildReveal = async (c: Ctx, W: number, v: StoredVerdict, lu: StoredLineup): Promise<RevealPayload> => {
+const buildReveal = async (
+  c: Ctx,
+  W: number,
+  v: StoredVerdict,
+  lu: StoredLineup
+): Promise<RevealPayload> => {
   const { store, post } = c;
   const D = lineupDayOf(W);
   const special = lu.special;
@@ -413,7 +521,9 @@ const buildReveal = async (c: Ctx, W: number, v: StoredVerdict, lu: StoredLineup
   }
   const count = (o: CallOutcome) => v.outcomes.filter((x) => x === o).length;
   const { place, of } = await placeOf(store, keys.lb(post.ns, W), c.uid ?? '');
-  const missed = lines.filter((l) => l.outcome === 'miss').sort((a, b) => a.accusedPct - b.accusedPct)[0];
+  const missed = lines
+    .filter((l) => l.outcome === 'miss')
+    .sort((a, b) => a.accusedPct - b.accusedPct)[0];
   const accusedLine = lines
     .filter((l) => l.outcome === 'falseAccusation')
     .sort((a, b) => b.accusedPct - a.accusedPct)[0];
@@ -425,7 +535,9 @@ const buildReveal = async (c: Ctx, W: number, v: StoredVerdict, lu: StoredLineup
   let paranoiaPct: number | null = null;
   if (special === 'paranoia') {
     const total = Number((await store.get(keys.count(post.ns, W))) ?? 0);
-    const accusedAny = Number((await store.get(keys.accusedAny(post.ns, W))) ?? 0);
+    const accusedAny = Number(
+      (await store.get(keys.accusedAny(post.ns, W))) ?? 0
+    );
     paranoiaPct = total === 0 ? 0 : Math.round((accusedAny / total) * 100);
   }
   return {
@@ -442,7 +554,9 @@ const buildReveal = async (c: Ctx, W: number, v: StoredVerdict, lu: StoredLineup
     place,
     of,
     promotedTo: v.promotedTo,
-    fooled: missed ? { text: missed.text, clearedPct: 100 - missed.accusedPct } : null,
+    fooled: missed
+      ? { text: missed.text, clearedPct: 100 - missed.accusedPct }
+      : null,
     accused: accusedLine
       ? {
           text: accusedLine.text,
@@ -456,27 +570,37 @@ const buildReveal = async (c: Ctx, W: number, v: StoredVerdict, lu: StoredLineup
   };
 };
 
-export const fileVerdict = async (c: Ctx, calls: { lineId: string; stamp: Stamp }[]) => {
+export const fileVerdict = async (
+  c: Ctx,
+  calls: { lineId: string; stamp: Stamp }[]
+) => {
   const { store, post } = c;
   const uid = c.uid;
   if (!uid) throw new GameError('Log in to clock in.', 401);
   const W = post.day;
   const today = dayNumber(c.now);
-  if (!post.forced && post.ns === LIVE && W < today) throw new GameError('This case file is closed.');
+  if (!post.forced && post.ns === LIVE && W < today)
+    throw new GameError('This case file is closed.');
   const lu = await getOrBuildLineup(c, W);
-  if (!lu) throw new GameError('The office is quiet today. No lineup to judge.');
-  if (!Array.isArray(calls) || calls.length !== lu.ids.length) throw new GameError('Stamp every file first.');
+  if (!lu)
+    throw new GameError('The office is quiet today. No lineup to judge.');
+  if (!Array.isArray(calls) || calls.length !== lu.ids.length)
+    throw new GameError('Stamp every file first.');
   for (let i = 0; i < calls.length; i++) {
     const call = calls[i]!;
-    if (call.lineId !== opaqueId(lu.ids[i]!, uid)) throw new GameError('Those files are not in your lineup.');
-    if (call.stamp !== 'human' && call.stamp !== 'bot') throw new GameError('Bad stamp.');
+    if (call.lineId !== opaqueId(lu.ids[i]!, uid))
+      throw new GameError('Those files are not in your lineup.');
+    if (call.stamp !== 'human' && call.stamp !== 'bot')
+      throw new GameError('Bad stamp.');
   }
   const lock = await store.incrBy(keys.verdictLock(post.ns, W, uid), 1);
   if (lock > 1) throw new GameError('You already filed today’s verdict.', 409);
 
   const special = lu.special;
   const D = lineupDayOf(W);
-  const outcomes = calls.map((call, i) => judgeCall(lu.imp[i]!, call.stamp, special));
+  const outcomes = calls.map((call, i) =>
+    judgeCall(lu.imp[i]!, call.stamp, special)
+  );
   const points = outcomes.reduce((s, o) => s + POINTS[o], 0);
   const correct = outcomes.filter((o) => o === 'catch' || o === 'clear').length;
 
@@ -489,16 +613,25 @@ export const fileVerdict = async (c: Ctx, calls: { lineId: string; stamp: Stamp 
     await store.zIncrBy(keys.votes(post.ns, D), id, 1);
     if (!lu.imp[i]) {
       const l = await readLine(store, id);
-      if (l) await store.zAdd(keys.rating(post.ns, D), { member: id, score: smoothedRating(l.clears, l.accusations) });
+      if (l)
+        await store.zAdd(keys.rating(post.ns, D), {
+          member: id,
+          score: smoothedRating(l.clears, l.accusations),
+        });
     }
   }
 
   await store.zAdd(keys.lb(post.ns, W), { member: uid, score: points });
-  await store.zAdd(keys.userBoards(uid), { member: keys.lb(post.ns, W), score: W });
+  await store.zAdd(keys.userBoards(uid), {
+    member: keys.lb(post.ns, W),
+    score: W,
+  });
   const count = await store.incrBy(keys.count(post.ns, W), 1);
-  if (outcomes.includes('falseAccusation')) await store.incrBy(keys.accusedAny(post.ns, W), 1);
+  if (outcomes.includes('falseAccusation'))
+    await store.incrBy(keys.accusedAny(post.ns, W), 1);
 
   let promotedTo: string | null = null;
+  let flairChanged = false;
   if (post.ns === LIVE) {
     const before = await readUser(store, uid);
     const oldRank = rankFor(before.daysOnDuty, before.correct, before.total);
@@ -506,7 +639,11 @@ export const fileVerdict = async (c: Ctx, calls: { lineId: string; stamp: Stamp 
     const after: UserStats = {
       ...before,
       daysOnDuty: before.daysOnDuty + (newDay ? 1 : 0),
-      streak: newDay ? (before.lastDutyDay === W - 1 ? before.streak + 1 : 1) : before.streak,
+      streak: newDay
+        ? before.lastDutyDay === W - 1
+          ? before.streak + 1
+          : 1
+        : before.streak,
       lastDutyDay: newDay ? W : before.lastDutyDay,
       correct: before.correct + correct,
       total: before.total + outcomes.length,
@@ -514,6 +651,9 @@ export const fileVerdict = async (c: Ctx, calls: { lineId: string; stamp: Stamp 
     const newRank = rankFor(after.daysOnDuty, after.correct, after.total);
     const idx = (t: string) => RANKS.findIndex((r) => r.title === t);
     if (idx(newRank.title) > idx(oldRank.title)) promotedTo = newRank.title;
+    // Flair goes up on the first filed verdict and on every promotion.
+    flairChanged =
+      (before.total === 0 || promotedTo !== null) && !before.flairOff;
     await store.hSet(keys.user(uid), {
       daysOnDuty: String(after.daysOnDuty),
       streak: String(after.streak),
@@ -526,7 +666,14 @@ export const fileVerdict = async (c: Ctx, calls: { lineId: string; stamp: Stamp 
     await store.zIncrBy(keys.lbAll(), uid, points);
   }
 
-  const v: StoredVerdict = { calls: calls.map((x, i) => ({ lineId: lu.ids[i]!, stamp: x.stamp })), outcomes, points, correct, promotedTo, shared: false };
+  const v: StoredVerdict = {
+    calls: calls.map((x, i) => ({ lineId: lu.ids[i]!, stamp: x.stamp })),
+    outcomes,
+    points,
+    correct,
+    promotedTo,
+    shared: false,
+  };
   await store.set(keys.verdict(post.ns, W, uid), JSON.stringify(v));
   const reveal = await buildReveal(c, W, v, lu);
   const user = await readUser(store, uid);
@@ -536,16 +683,44 @@ export const fileVerdict = async (c: Ctx, calls: { lineId: string; stamp: Stamp 
     count,
     allTime: (await store.zScore(keys.lbAll(), uid)) ?? 0,
     yesterdayLine: await myLineVerdict(c, D),
+    flairChanged,
   };
 };
 
-const readVerdict = async (c: Ctx, W: number): Promise<StoredVerdict | null> => {
+// ---------- rank flair ----------
+/** The flair a player should wear now, or null (opted out, or no rank yet). */
+export const flairFor = async (
+  c: Ctx
+): Promise<{ title: string; days: number } | null> => {
+  if (!c.uid) return null;
+  const u = await readUser(c.store, c.uid);
+  if (u.flairOff) return null;
+  const r = rankFor(u.daysOnDuty, u.correct, u.total);
+  if (r.title === 'Visitor') return null;
+  return { title: r.title, days: u.daysOnDuty };
+};
+
+export const flairText = (title: string, days: number) =>
+  `${title} · ${days} ${days === 1 ? 'day' : 'days'}`;
+
+export const setFlairPref = async (c: Ctx, on: boolean) => {
+  if (!c.uid) throw new GameError('Log in to change your flair.', 401);
+  await c.store.hSet(keys.user(c.uid), { flairOff: on ? '0' : '1' });
+};
+
+const readVerdict = async (
+  c: Ctx,
+  W: number
+): Promise<StoredVerdict | null> => {
   if (!c.uid) return null;
   const raw = await c.store.get(keys.verdict(c.post.ns, W, c.uid));
   return raw ? (JSON.parse(raw) as StoredVerdict) : null;
 };
 
-export const myLineVerdict = async (c: Ctx, D: number): Promise<MyLineVerdict | null> => {
+export const myLineVerdict = async (
+  c: Ctx,
+  D: number
+): Promise<MyLineVerdict | null> => {
   if (!c.uid) return null;
   const l = await readLine(c.store, playerLineId(c.post.ns, D, c.uid));
   if (!l) return null;
@@ -580,7 +755,9 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
   const uid = c.uid;
   const user = await readUser(store, uid);
   const closed = !demo && W < today;
-  const todayPostId = closed ? ((await store.get(keys.post(today))) ?? null) : null;
+  const todayPostId = closed
+    ? ((await store.get(keys.post(today))) ?? null)
+    : null;
 
   let myLine: StateResponse['myLine'] = null;
   let lineup: LineView[] | null = null;
@@ -595,7 +772,9 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
   }
   const count = Number((await store.get(keys.count(post.ns, W))) ?? 0);
   const crowns = await crownsFor(store, post.ns, W - 2, true);
-  const lbPoints = uid ? await store.zScore(keys.lb(post.ns, W), uid) : undefined;
+  const lbPoints = uid
+    ? await store.zScore(keys.lb(post.ns, W), uid)
+    : undefined;
   return {
     status: 'ok',
     loggedIn: !!uid,
@@ -610,7 +789,10 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
     about: cd.about,
     tiles: cd.tiles,
     glue: cd.tiles.map(isGlue),
-    blackout: special === 'blackout' ? blackoutMask(cd.tiles.length, uid ?? 'anon', W) : [],
+    blackout:
+      special === 'blackout'
+        ? blackoutMask(cd.tiles.length, uid ?? 'anon', W)
+        : [],
     maxTiles: maxTiles(special),
     minTiles: MIN_TILES,
     special,
@@ -622,6 +804,8 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
     teaser: !demo && weekday(W) === 5 ? 'Tomorrow: sealed orders.' : null,
     myLine,
     creditDefault: user.credit,
+    flairOn: !user.flairOff,
+    subreddit: c.subreddit ?? null,
     lineup,
     reveal,
     yesterdayLine: await myLineVerdict(c, D),
@@ -651,7 +835,9 @@ export const getSplash = async (c: Ctx): Promise<SplashResponse> => {
     crowns: { ...crowns, caseNo: caseNumber(W - 2) },
     count: Number((await store.get(keys.count(post.ns, W))) ?? 0),
     rank: user ? rankInfo(user, today) : null,
-    wrote: c.uid ? !!(await store.hGet(keys.line(playerLineId(post.ns, W, c.uid)), 'kind')) : false,
+    wrote: c.uid
+      ? !!(await store.hGet(keys.line(playerLineId(post.ns, W, c.uid)), 'kind'))
+      : false,
     filed: c.uid ? !!(await readVerdict(c, W)) : false,
     closed: post.ns === LIVE && W < today,
     channel: channelFor(post),
@@ -663,12 +849,16 @@ const nameFor = async (store: Store, uid: string): Promise<string> => {
   const h = await store.hGetAll(keys.user(uid));
   const line = await store.zRange(keys.userLines(uid), -1, -1, { by: 'rank' });
   let username = '';
-  if (line[0]) username = (await store.hGet(keys.line(line[0].member), 'username')) ?? '';
+  if (line[0])
+    username = (await store.hGet(keys.line(line[0].member), 'username')) ?? '';
   if (h.credit === '1' && username) return `u/${username}`;
   return `Inspector #${h.badge || '?'}`;
 };
 
-export const getLeaderboard = async (c: Ctx, tab: 'inspectors' | 'human'): Promise<LeaderboardResponse> => {
+export const getLeaderboard = async (
+  c: Ctx,
+  tab: 'inspectors' | 'human'
+): Promise<LeaderboardResponse> => {
   const { store, post } = c;
   const W = post.day;
   const D = lineupDayOf(W);
@@ -678,7 +868,10 @@ export const getLeaderboard = async (c: Ctx, tab: 'inspectors' | 'human'): Promi
   let me: LeaderboardResponse['me'] = null;
   const user = await readUser(store, c.uid);
   if (tab === 'inspectors') {
-    const top = await store.zRange(keys.lb(post.ns, W), 0, 9, { by: 'rank', reverse: true });
+    const top = await store.zRange(keys.lb(post.ns, W), 0, 9, {
+      by: 'rank',
+      reverse: true,
+    });
     let place = 0;
     for (const m of top) {
       place++;
@@ -701,12 +894,24 @@ export const getLeaderboard = async (c: Ctx, tab: 'inspectors' | 'human'): Promi
     if (c.uid) {
       const pts = await store.zScore(keys.lb(post.ns, W), c.uid);
       if (pts !== undefined) {
-        const { place: p, of } = await placeOf(store, keys.lb(post.ns, W), c.uid);
-        me = { place: p, of, points: pts, title: rankInfo(user, dayNumber(c.now)).title };
+        const { place: p, of } = await placeOf(
+          store,
+          keys.lb(post.ns, W),
+          c.uid
+        );
+        me = {
+          place: p,
+          of,
+          points: pts,
+          title: rankInfo(user, dayNumber(c.now)).title,
+        };
       }
     }
   } else {
-    const top = await store.zRange(keys.rating(post.ns, D), 0, 30, { by: 'rank', reverse: true });
+    const top = await store.zRange(keys.rating(post.ns, D), 0, 30, {
+      by: 'rank',
+      reverse: true,
+    });
     let place = 0;
     for (const m of top) {
       const l = await readLine(store, m.member);
@@ -752,8 +957,13 @@ export const shareText = async (c: Ctx): Promise<string> => {
   const catches = v.outcomes.filter((o) => o === 'catch').length;
   const accused = v.outcomes.filter((o) => o === 'falseAccusation').length;
   let middle: string;
-  if (lu.special === 'paranoia') middle = accused === 0 ? 'accused nobody' : `accused ${accused} innocent ${accused === 1 ? 'human' : 'humans'}`;
-  else if (lu.special === 'reverse') middle = `found ${catches}/${imps} real humans`;
+  if (lu.special === 'paranoia')
+    middle =
+      accused === 0
+        ? 'accused nobody'
+        : `accused ${accused} innocent ${accused === 1 ? 'human' : 'humans'}`;
+  else if (lu.special === 'reverse')
+    middle = `found ${catches}/${imps} real humans`;
   else middle = `caught ${catches}/${imps} ${imps === 1 ? 'bot' : 'bots'}`;
   return `Case file #${caseNumber(W)} · ${v.points} pts · ${middle} · ${title}`;
 };
@@ -794,7 +1004,9 @@ export const forgetMe = async (c: Ctx) => {
     await store.zRem(keys.votes(ns, day), [id]);
     await store.zRem(keys.rating(ns, day), [id]);
   }
-  const boards = await store.zRange(keys.userBoards(uid), 0, -1, { by: 'rank' });
+  const boards = await store.zRange(keys.userBoards(uid), 0, -1, {
+    by: 'rank',
+  });
   for (const { member } of boards) await store.zRem(member, [uid]);
   await store.zRem(keys.lbAll(), [uid]);
   await store.del(keys.userLines(uid), keys.userBoards(uid), keys.user(uid));
@@ -803,7 +1015,12 @@ export const forgetMe = async (c: Ctx) => {
 
 // ---------- bloopers ----------
 export const bloopers = async (store: Store, endDay: number) => {
-  const found: { text: string; caught: number; votes: number; caseNo: number }[] = [];
+  const found: {
+    text: string;
+    caught: number;
+    votes: number;
+    caseNo: number;
+  }[] = [];
   for (let D = endDay - 7; D < endDay; D++) {
     if (specialFor(D) === 'reverse') continue; // AI lines are not the imposters on Reverse days
     const cd = contentFor(D);
@@ -812,18 +1029,31 @@ export const bloopers = async (store: Store, endDay: number) => {
       if (!l) continue;
       const votes = l.clears + l.accusations;
       if (votes < 1) continue;
-      found.push({ text: lineText(l.tiles), caught: Math.round((l.accusations / votes) * 100), votes, caseNo: caseNumber(D) });
+      found.push({
+        text: lineText(l.tiles),
+        caught: Math.round((l.accusations / votes) * 100),
+        votes,
+        caseNo: caseNumber(D),
+      });
     }
   }
-  return found.sort((a, b) => b.caught - a.caught || b.votes - a.votes).slice(0, 5);
+  return found
+    .sort((a, b) => b.caught - a.caught || b.votes - a.votes)
+    .slice(0, 5);
 };
 
-export const bloopersPost = (list: { text: string; caught: number; caseNo: number }[], weekEnd: number) => {
+export const bloopersPost = (
+  list: { text: string; caught: number; caseNo: number }[],
+  weekEnd: number
+) => {
   const title = `Bot Bloopers · week ending ${dateLabel(weekEnd - 1)}`;
   const body = [
     'The five AI lines our inspectors caught most often this week.',
     '',
-    ...list.map((b, i) => `${i + 1}. "${b.text}" (case file #${b.caseNo}): caught by ${b.caught}% of inspectors`),
+    ...list.map(
+      (b, i) =>
+        `${i + 1}. "${b.text}" (case file #${b.caseNo}): caught by ${b.caught}% of inspectors`
+    ),
     '',
     '*Every line here was written ahead of time by an AI model from the same tiles players get. No player lines are ever posted.*',
   ].join('\n');

@@ -20,6 +20,7 @@ const ctxFor = (uid: string, day: number) => ({
   username: `player_${uid.slice(-3)}`,
   now: day * 86_400_000 + 3_600_000,
   post: { ns, day, forced: forced ?? undefined, postId: 't3_mock' },
+  subreddit: 'PlayImposterSyndrome',
 });
 
 // Sample data only: placeholder players reuse variations of the day's sample phrases.
@@ -71,6 +72,7 @@ const api = createApi({
   ctx: async () => ({ ...ctxFor(ME, today), now: Date.now() < today * 86_400_000 ? today * 86_400_000 + 3_600_000 : Math.min(Date.now(), (today + 1) * 86_400_000 - 1) }),
   broadcast: async () => {},
   shareComment: async () => {},
+  flair: { set: async () => {}, clear: async () => {} },
 });
 
 export const mockFetch = async (path: string, init?: RequestInit): Promise<Response> => {

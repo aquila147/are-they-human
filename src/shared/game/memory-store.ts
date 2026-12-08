@@ -1,7 +1,9 @@
 // In-memory Redis fake implementing the Store subset. Used by unit and integration tests.
 import type { Store, ZMember } from './store';
 
-export const createMemoryStore = (): Store & { dump(): Map<string, unknown> } => {
+export const createMemoryStore = (): Store & {
+  dump(): Map<string, unknown>;
+} => {
   const strings = new Map<string, string>();
   const hashes = new Map<string, Map<string, string>>();
   const zsets = new Map<string, Map<string, number>>();
@@ -9,7 +11,11 @@ export const createMemoryStore = (): Store & { dump(): Map<string, unknown> } =>
   const sorted = (key: string): ZMember[] =>
     [...(zsets.get(key) ?? new Map<string, number>()).entries()]
       .map(([member, score]) => ({ member, score }))
-      .sort((a, b) => a.score - b.score || (a.member < b.member ? -1 : a.member > b.member ? 1 : 0));
+      .sort(
+        (a, b) =>
+          a.score - b.score ||
+          (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)
+      );
 
   const z = (key: string): Map<string, number> => {
     let m = zsets.get(key);

@@ -1,10 +1,21 @@
 import './index.css';
 import { themePref, type ThemePref } from './theme';
 
-import { StrictMode, useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+  StrictMode,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createRoot } from 'react-dom/client';
-import { connectRealtime, navigateTo, showLoginPrompt } from '@devvit/web/client';
+import {
+  connectRealtime,
+  navigateTo,
+  showLoginPrompt,
+} from '@devvit/web/client';
 import type {
+  FlairResponse,
   LineResponse,
   RankInfo,
   RealtimeCount,
@@ -20,7 +31,18 @@ import { JudgeScreen } from './screens/Judge';
 import { RevealScreen } from './screens/Reveal';
 import { ReviewScreen } from './screens/Review';
 import { WriteScreen } from './screens/Write';
-import { C, fmt, HowTo, RankChip, seenHowTo, Sheet, soundPref, Steps, TopBar, useToast } from './ui';
+import {
+  C,
+  fmt,
+  HowTo,
+  RankChip,
+  seenHowTo,
+  Sheet,
+  soundPref,
+  Steps,
+  TopBar,
+  useToast,
+} from './ui';
 
 type Screen = 'write' | 'judge' | 'review' | 'reveal' | 'board' | 'quiet';
 
@@ -31,8 +53,22 @@ const firstScreen = (s: StateResponse): Screen => {
 };
 
 const Counter = ({ count, short }: { count: number; short?: boolean }) => (
-  <span style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
-    <span style={{ width: 8, height: 8, background: C.orange, display: 'inline-block' }} />
+  <span
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    <span
+      style={{
+        width: 8,
+        height: 8,
+        background: C.orange,
+        display: 'inline-block',
+      }}
+    />
     {fmt(count)} {short ? 'verdicts today' : 'verdicts filed today'}
   </span>
 );
@@ -48,19 +84,55 @@ const Loading = () => (
     <div className="skel" style={{ height: 120 }} />
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {Array.from({ length: 18 }, (_, i) => (
-        <div key={i} className="skel" style={{ width: 40 + ((i * 37) % 50), height: 32 }} />
+        <div
+          key={i}
+          className="skel"
+          style={{ width: 40 + ((i * 37) % 50), height: 32 }}
+        />
       ))}
     </div>
-    <p className="mono" style={{ textAlign: 'center', color: C.muted, fontSize: 11, marginTop: 'auto' }}>
+    <p
+      className="mono"
+      style={{
+        textAlign: 'center',
+        color: C.muted,
+        fontSize: 11,
+        marginTop: 'auto',
+      }}
+    >
       Unlocking the filing cabinet…
     </p>
   </div>
 );
 
-const Message = ({ title, body, action }: { title: string; body: string; action?: ReactNode }) => (
-  <div className="paper tt-rise" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'center', margin: 'auto 0' }}>
-    <p style={{ margin: 0, fontSize: 22, lineHeight: '26px', fontWeight: 700 }}>{title}</p>
-    <p style={{ margin: 0, fontSize: 15, lineHeight: '19px', color: C.mutedInk }}>{body}</p>
+const Message = ({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) => (
+  <div
+    className="paper tt-rise"
+    style={{
+      padding: 22,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 12,
+      textAlign: 'center',
+      margin: 'auto 0',
+    }}
+  >
+    <p style={{ margin: 0, fontSize: 22, lineHeight: '26px', fontWeight: 700 }}>
+      {title}
+    </p>
+    <p
+      style={{ margin: 0, fontSize: 15, lineHeight: '19px', color: C.mutedInk }}
+    >
+      {body}
+    </p>
     {action}
   </div>
 );
@@ -84,21 +156,32 @@ export const App = () => {
       const params = new URLSearchParams(window.location.search);
       const forced = isMock() ? (params.get('screen') as Screen | null) : null;
       setScreen(forced ?? firstScreen(s));
-      if (s.loggedIn && !seenHowTo.get() && !s.myLine && !isMock()) setSheet('howto');
+      if (s.loggedIn && !seenHowTo.get() && !s.myLine && !isMock())
+        setSheet('howto');
     }
   }, []);
 
   const load = useCallback(() => {
     getJson<StateResponse>('/api/state')
       .then(apply)
-      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : 'Could not reach the office.'));
+      .catch((e: unknown) =>
+        setLoadError(
+          e instanceof Error ? e.message : 'Could not reach the office.'
+        )
+      );
   }, [apply]);
 
   useEffect(() => {
     let alive = true;
     getJson<StateResponse>('/api/state')
       .then((s) => alive && apply(s))
-      .catch((e: unknown) => alive && setLoadError(e instanceof Error ? e.message : 'Could not reach the office.'));
+      .catch(
+        (e: unknown) =>
+          alive &&
+          setLoadError(
+            e instanceof Error ? e.message : 'Could not reach the office.'
+          )
+      );
     return () => {
       alive = false;
     };
@@ -129,7 +212,14 @@ export const App = () => {
           title="The office is locked"
           body={loadError}
           action={
-            <button type="button" className="btn btn-primary" onClick={() => { setLoadError(null); load(); }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setLoadError(null);
+                load();
+              }}
+            >
               Try again
             </button>
           }
@@ -142,7 +232,11 @@ export const App = () => {
     setBusy(true);
     try {
       const res = await postJson<LineResponse>('/api/line', { tiles, credit });
-      setState({ ...state, myLine: { text: res.text, credit }, lineup: res.lineup });
+      setState({
+        ...state,
+        myLine: { text: res.text, credit },
+        lineup: res.lineup,
+      });
       setStamps([]);
       setScreen(res.lineup ? 'judge' : 'quiet');
       showToast('Line filed. Now judge yesterday’s lineup.');
@@ -158,9 +252,18 @@ export const App = () => {
     setBusy(true);
     try {
       const res = await postJson<VerdictResponse>('/api/verdict', {
-        calls: state.lineup.map((l, i) => ({ lineId: l.id, stamp: stamps[i] ?? 'human' })),
+        calls: state.lineup.map((l, i) => ({
+          lineId: l.id,
+          stamp: stamps[i] ?? 'human',
+        })),
       });
-      setState({ ...state, reveal: res.reveal, lineup: null, yesterdayLine: res.yesterdayLine, allTime: res.allTime });
+      setState({
+        ...state,
+        reveal: res.reveal,
+        lineup: null,
+        yesterdayLine: res.yesterdayLine,
+        allTime: res.allTime,
+      });
       setRank(res.rank);
       setCount((c) => Math.max(c, res.count));
       setScreen('reveal');
@@ -183,6 +286,24 @@ export const App = () => {
       onError(e instanceof Error ? e.message : 'Could not post your score.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const toggleFlair = async (on: boolean) => {
+    const prev = state.flairOn;
+    setState({ ...state, flairOn: on });
+    try {
+      const r = await postJson<FlairResponse>('/api/flair', { on });
+      showToast(
+        on
+          ? r.text
+            ? `Flair on: ${r.text}`
+            : 'Flair on. It appears once you file a verdict.'
+          : 'Flair removed.'
+      );
+    } catch (e) {
+      setState({ ...state, flairOn: prev });
+      onError(e instanceof Error ? e.message : 'Could not change your flair.');
     }
   };
 
@@ -213,16 +334,36 @@ export const App = () => {
   let header: ReactNode;
   let body: ReactNode;
   if (!state.loggedIn) {
-    header = <TopBar left={`Case file #${state.caseNo}`} onHelp={help} onSettings={settings} />;
+    header = (
+      <TopBar
+        left={`Case file #${state.caseNo}`}
+        onHelp={help}
+        onSettings={settings}
+      />
+    );
     body = (
       <Message
         title="Inspectors only"
         body="Log in to Reddit to clock in, write today's line and judge yesterday's lineup."
-        action={<button type="button" className="btn btn-primary" onClick={() => showLoginPrompt()}>Log in to clock in</button>}
+        action={
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => showLoginPrompt()}
+          >
+            Log in to clock in
+          </button>
+        }
       />
     );
   } else if (state.closed && !state.myLine && !state.reveal) {
-    header = <TopBar left={`Case file #${state.caseNo}`} onHelp={help} onSettings={settings} />;
+    header = (
+      <TopBar
+        left={`Case file #${state.caseNo}`}
+        onHelp={help}
+        onSettings={settings}
+      />
+    );
     body = (
       <Message
         title="This case file is closed"
@@ -232,7 +373,11 @@ export const App = () => {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => navigateTo(`https://www.reddit.com/comments/${state.todayPostId!.replace(/^t3_/, '')}`)}
+              onClick={() =>
+                navigateTo(
+                  `https://www.reddit.com/comments/${state.todayPostId!.replace(/^t3_/, '')}`
+                )
+              }
             >
               Go to today's case file
             </button>
@@ -243,15 +388,34 @@ export const App = () => {
   } else if (screen === 'write') {
     header = (
       <>
-        <TopBar left={`Case file #${state.caseNo}${state.demo ? ' · demo' : ''}`} right={<RankChip rank={rank} />} onHelp={help} onSettings={settings} />
+        <TopBar
+          left={`Case file #${state.caseNo}${state.demo ? ' · demo' : ''}`}
+          right={<RankChip rank={rank} />}
+          onHelp={help}
+          onSettings={settings}
+        />
         <Steps at={1} />
       </>
     );
-    body = <WriteScreen state={state} busy={busy} onFile={(t, c) => void fileLine(t, c)} />;
-  } else if (screen === 'quiet' || ((screen === 'judge' || screen === 'review') && !lineup)) {
+    body = (
+      <WriteScreen
+        state={state}
+        busy={busy}
+        onFile={(t, c) => void fileLine(t, c)}
+      />
+    );
+  } else if (
+    screen === 'quiet' ||
+    ((screen === 'judge' || screen === 'review') && !lineup)
+  ) {
     header = (
       <>
-        <TopBar left="Yesterday's lineup" right={<Counter count={count} short />} onHelp={help} onSettings={settings} />
+        <TopBar
+          left="Yesterday's lineup"
+          right={<Counter count={count} short />}
+          onHelp={help}
+          onSettings={settings}
+        />
         <Steps at={2} />
       </>
     );
@@ -266,29 +430,73 @@ export const App = () => {
       <>
         <TopBar
           left="Yesterday's lineup"
-          right={stamps.length >= lineup.length ? `All ${lineup.length} stamped` : `Case ${Math.min(stamps.length + 1, lineup.length)} of ${lineup.length}`}
+          right={
+            stamps.length >= lineup.length
+              ? `All ${lineup.length} stamped`
+              : `Case ${Math.min(stamps.length + 1, lineup.length)} of ${lineup.length}`
+          }
           onHelp={help}
           onSettings={settings}
         />
         <Steps at={2} />
       </>
     );
-    body = <JudgeScreen state={state} lineup={lineup} stamps={stamps} setStamps={setStamps} onDone={() => setScreen('review')} onReport={(id) => void report(id)} />;
+    body = (
+      <JudgeScreen
+        state={state}
+        lineup={lineup}
+        stamps={stamps}
+        setStamps={setStamps}
+        onDone={() => setScreen('review')}
+        onReport={(id) => void report(id)}
+      />
+    );
   } else if (screen === 'review' && lineup) {
     header = (
       <>
-        <TopBar left="Yesterday's lineup" right={`${stamps.length} of ${lineup.length} stamped`} onHelp={help} onSettings={settings} />
+        <TopBar
+          left="Yesterday's lineup"
+          right={`${stamps.length} of ${lineup.length} stamped`}
+          onHelp={help}
+          onSettings={settings}
+        />
         <Steps at={2} />
       </>
     );
-    body = <ReviewScreen state={state} lineup={lineup} stamps={stamps} setStamps={setStamps} busy={busy} onFile={() => void fileVerdict()} />;
+    body = (
+      <ReviewScreen
+        state={state}
+        lineup={lineup}
+        stamps={stamps}
+        setStamps={setStamps}
+        busy={busy}
+        onFile={() => void fileVerdict()}
+      />
+    );
   } else if (screen === 'board') {
-    header = <TopBar left={`Case file #${state.caseNo}`} right={state.demo ? 'Demo board' : lockLabel()} onHelp={help} onSettings={settings} />;
-    body = <BoardScreen onBack={() => setScreen(state.reveal ? 'reveal' : firstScreen(state))} onError={onError} />;
+    header = (
+      <TopBar
+        left={`Case file #${state.caseNo}`}
+        right={state.demo ? 'Demo board' : lockLabel()}
+        onHelp={help}
+        onSettings={settings}
+      />
+    );
+    body = (
+      <BoardScreen
+        onBack={() => setScreen(state.reveal ? 'reveal' : firstScreen(state))}
+        onError={onError}
+      />
+    );
   } else if (state.reveal) {
     header = (
       <>
-        <TopBar left="Verdict filed" right={<Counter count={count} short />} onHelp={help} onSettings={settings} />
+        <TopBar
+          left="Verdict filed"
+          right={<Counter count={count} short />}
+          onHelp={help}
+          onSettings={settings}
+        />
         <Steps at={3} />
       </>
     );
@@ -305,8 +513,28 @@ export const App = () => {
       />
     );
   } else {
-    header = <TopBar left={`Case file #${state.caseNo}`} onHelp={help} onSettings={settings} />;
-    body = <Message title="Back to your desk" body="Something got misfiled." action={<button type="button" className="btn btn-primary" onClick={() => setScreen(firstScreen(state))}>Continue</button>} />;
+    header = (
+      <TopBar
+        left={`Case file #${state.caseNo}`}
+        onHelp={help}
+        onSettings={settings}
+      />
+    );
+    body = (
+      <Message
+        title="Back to your desk"
+        body="Something got misfiled."
+        action={
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setScreen(firstScreen(state))}
+          >
+            Continue
+          </button>
+        }
+      />
+    );
   }
 
   return (
@@ -321,13 +549,37 @@ export const App = () => {
           }}
         />
       )}
-      {sheet === 'settings' && <Settings onClose={() => setSheet(null)} onForget={() => void forget()} onHelp={help} />}
+      {sheet === 'settings' && (
+        <Settings
+          onClose={() => setSheet(null)}
+          onForget={() => void forget()}
+          onHelp={help}
+          flair={
+            state && state.loggedIn && !state.demo
+              ? { on: state.flairOn, sub: state.subreddit }
+              : null
+          }
+          onFlair={(on) => void toggleFlair(on)}
+        />
+      )}
       {toast}
     </div>
   );
 };
 
-const Settings = ({ onClose, onForget, onHelp }: { onClose: () => void; onForget: () => void; onHelp: () => void }) => {
+const Settings = ({
+  onClose,
+  onForget,
+  onHelp,
+  flair,
+  onFlair,
+}: {
+  onClose: () => void;
+  onForget: () => void;
+  onHelp: () => void;
+  flair: { on: boolean; sub: string | null } | null;
+  onFlair: (on: boolean) => void;
+}) => {
   const [sound, setSound] = useState(soundPref.get());
   const [confirm, setConfirm] = useState(false);
   const [theme, setTheme] = useState<ThemePref>(themePref.get());
@@ -335,7 +587,15 @@ const Settings = ({ onClose, onForget, onHelp }: { onClose: () => void; onForget
     <Sheet onClose={onClose} label="Settings">
       <h2 style={{ margin: 0, fontSize: 22 }}>Office settings</h2>
       <p className="label">Office lights</p>
-      <div role="radiogroup" aria-label="Office lights" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+      <div
+        role="radiogroup"
+        aria-label="Office lights"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 8,
+        }}
+      >
         {(
           [
             ['auto', 'Auto'],
@@ -377,14 +637,40 @@ const Settings = ({ onClose, onForget, onHelp }: { onClose: () => void; onForget
         <span className="box" aria-hidden="true" />
         Stamp sound (thunk)
       </button>
+      {flair && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={flair.on}
+          className="toggle"
+          onClick={() => onFlair(!flair.on)}
+        >
+          <span className="box" aria-hidden="true" />
+          Show my rank as flair{flair.sub ? ` on r/${flair.sub}` : ''}
+        </button>
+      )}
       <button type="button" className="btn btn-dark" onClick={onHelp}>
         How to play
       </button>
-      <div className="panel" style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div
+        className="panel"
+        style={{
+          padding: '10px 12px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}
+      >
         <span style={{ fontSize: 14, lineHeight: '18px', color: C.soft }}>
-          Forget my lines removes every line you wrote and your leaderboard entries. It can't be undone.
+          Forget my lines removes every line you wrote and your leaderboard
+          entries. It can't be undone.
         </span>
-        <button type="button" className="btn btn-dark" style={{ color: 'var(--danger)' }} onClick={() => (confirm ? onForget() : setConfirm(true))}>
+        <button
+          type="button"
+          className="btn btn-dark"
+          style={{ color: 'var(--danger)' }}
+          onClick={() => (confirm ? onForget() : setConfirm(true))}
+        >
           {confirm ? 'Tap again to shred them' : 'Forget my lines'}
         </button>
       </div>
