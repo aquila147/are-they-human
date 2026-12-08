@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Turing Thread — leaderboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1b1f}
+a{color:#ff4500}a:hover{color:#ff8b60}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0f1b1f; font-family: 'Pixelify Sans', monospace; color: #eef3f4; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 18px; position: relative">
+  <p style="position: absolute; right: 16px; top: 2px; margin: 0; font-size: 10px; color: #8aa1a9">Sample data</p>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <span style="font-family: 'Silkscreen', monospace; font-size: 11px; background: #0c171a; color: #ff4500; padding: 5px 8px; box-shadow: 0 0 0 2px #22383f">Case file #2</span>
+    <span style="font-size: 14px; color: #a3b8bf">Locks at 08:00 SGT</span>
+  </div>
+  <h1 style="margin: 0; font-size: 24px; line-height: 28px; font-weight: 700">Today's leaderboard</h1>
+  <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <button type="button" role="tab" aria-selected="true" style="font-family: 'Pixelify Sans', monospace; font-weight: 700; font-size: 16px; color: #ffffff; background: #d93900; border: 0; padding: 10px 0; box-shadow: 0 0 0 3px #0c171a">Inspectors</button>
+    <button type="button" role="tab" aria-selected="false" style="font-family: 'Pixelify Sans', monospace; font-weight: 600; font-size: 16px; color: #a3b8bf; background: #182a30; border: 0; padding: 10px 0; box-shadow: 0 0 0 3px #081114">Most Human</button>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; background: #22383f; padding: 8px 10px; box-shadow: 0 0 0 3px #ff4500">
+    <span style="font-weight: 700; font-size: 16px; min-width: 44px">#142</span>
+    <span style="flex: 1 1 auto; font-size: 16px">You · Senior Inspector</span>
+    <span style="font-weight: 700; font-size: 16px">8 pts</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <button type="button" aria-expanded="true" style="width: 100%; text-align: left; font-family: 'Pixelify Sans', monospace; color: #eef3f4; background: #182a30; border: 0; padding: 8px 10px; box-shadow: 0 0 0 3px #081114; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+        <span style="width: 28px; height: 28px; flex: none; background: #e5a93a; color: #0c171a; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #081114">1</span>
+        <span style="flex: 1 1 auto; font-size: 16px">u/quietkettle</span>
+        <span style="font-size: 16px; font-weight: 700">31 pts</span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges"><rect x="0" y="0" width="4" height="1" fill="#a3b8bf"/><rect x="1" y="1" width="2" height="1" fill="#a3b8bf"/></svg>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 4px; background: #eef3f4; color: #0c171a; padding: 8px 10px; box-shadow: 0 0 0 2px #081114">
+        <span style="font-family: 'Silkscreen', monospace; font-size: 9px; color: #4b636a">Their line · a tiny thing that fixes a bad day</span>
+        <span style="font-size: 15px; line-height: 19px">"my nan's biscuit tin that was never biscuits"</span>
+        <span style="font-size: 12px; color: #c43500; font-weight: 700">94% verified human</span>
+      </span>
+    </button>
+    <button type="button" aria-expanded="false" style="width: 100%; text-align: left; font-family: 'Pixelify Sans', monospace; color: #eef3f4; background: #182a30; border: 0; padding: 8px 10px; box-shadow: 0 0 0 3px #081114; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+        <span style="width: 28px; height: 28px; flex: none; background: #c9d6d9; color: #0c171a; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #081114">2</span>
+        <span style="flex: 1 1 auto; font-size: 16px">Inspector #2</span>
+        <span style="font-size: 16px; font-weight: 700">29 pts</span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges"><rect x="0" y="1" width="1" height="1" fill="#a3b8bf"/><rect x="1" y="0" width="1" height="4" fill="#a3b8bf"/></svg>
+      </span>
+    </button>
+    <button type="button" aria-expanded="false" style="width: 100%; text-align: left; font-family: 'Pixelify Sans', monospace; color: #eef3f4; background: #182a30; border: 0; padding: 8px 10px; box-shadow: 0 0 0 3px #081114; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+        <span style="width: 28px; height: 28px; flex: none; background: #d98b4e; color: #0c171a; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #081114">3</span>
+        <span style="flex: 1 1 auto; font-size: 16px">u/tidepoolz</span>
+        <span style="font-size: 16px; font-weight: 700">28 pts</span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges"><rect x="0" y="1" width="1" height="1" fill="#a3b8bf"/><rect x="1" y="0" width="1" height="4" fill="#a3b8bf"/></svg>
+      </span>
+    </button>
+    <button type="button" aria-expanded="false" style="width: 100%; text-align: left; font-family: 'Pixelify Sans', monospace; color: #eef3f4; background: #182a30; border: 0; padding: 8px 10px; box-shadow: 0 0 0 3px #081114; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+        <span style="width: 28px; height: 28px; flex: none; background: #22383f; color: #eef3f4; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #081114">4</span>
+        <span style="flex: 1 1 auto; font-size: 16px">u/sleepyowl</span>
+        <span style="font-size: 16px; font-weight: 700">27 pts</span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges"><rect x="0" y="1" width="1" height="1" fill="#a3b8bf"/><rect x="1" y="0" width="1" height="4" fill="#a3b8bf"/></svg>
+      </span>
+    </button>
+    <button type="button" aria-expanded="false" style="width: 100%; text-align: left; font-family: 'Pixelify Sans', monospace; color: #eef3f4; background: #182a30; border: 0; padding: 8px 10px; box-shadow: 0 0 0 3px #081114; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+        <span style="width: 28px; height: 28px; flex: none; background: #22383f; color: #eef3f4; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #081114">5</span>
+        <span style="flex: 1 1 auto; font-size: 16px">Inspector #5</span>
+        <span style="font-size: 16px; font-weight: 700">27 pts</span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges"><rect x="0" y="1" width="1" height="1" fill="#a3b8bf"/><rect x="1" y="0" width="1" height="4" fill="#a3b8bf"/></svg>
+      </span>
+    </button>
+    <button type="button" aria-expanded="false" style="width: 100%; text-align: left; font-family: 'Pixelify Sans', monospace; color: #eef3f4; background: #182a30; border: 0; padding: 8px 10px; box-shadow: 0 0 0 3px #081114; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+        <span style="width: 28px; height: 28px; flex: none; background: #22383f; color: #eef3f4; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #081114">6</span>
+        <span style="flex: 1 1 auto; font-size: 16px">u/marrowfat</span>
+        <span style="font-size: 16px; font-weight: 700">26 pts</span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges"><rect x="0" y="1" width="1" height="1" fill="#a3b8bf"/><rect x="1" y="0" width="1" height="4" fill="#a3b8bf"/></svg>
+      </span>
+    </button>
+  </div>
+  <div style="background: #eef3f4; color: #0c171a; padding: 10px 12px; box-shadow: 0 0 0 3px #0c171a; display: flex; gap: 12px; align-items: center">
+    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><rect x="4" y="0" width="2" height="2" fill="#182a30"/><rect x="2" y="2" width="6" height="5" fill="#9aaeb4"/><rect x="3" y="3" width="1" height="2" fill="#4a63c9"/><rect x="6" y="3" width="1" height="2" fill="#4a63c9"/><rect x="3" y="6" width="4" height="1" fill="#0c171a"/><rect x="1" y="7" width="8" height="3" fill="#6d858c"/><rect x="1" y="1" width="8" height="1" fill="#0c171a"/><rect x="2" y="0" width="6" height="1" fill="#0c171a"/></svg>
+    <span style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: 'Silkscreen', monospace; font-size: 10px; color: #4a63c9">Robot in Disguise so far</span>
+      <span style="font-size: 15px; line-height: 19px">"a nap that is restorative and nostalgic"</span>
+      <span style="font-size: 12px; color: #4b636a">u/sleepyowl · a real human · 81% called it a bot</span>
+    </span>
+  </div>
+  <a href="Main.dc.html" style="margin-top: auto; text-align: center; font-size: 15px">Back to the office</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
