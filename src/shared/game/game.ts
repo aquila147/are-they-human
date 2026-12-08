@@ -687,6 +687,18 @@ export const fileVerdict = async (
   };
 };
 
+/** Friday's reveal names tomorrow's Special Assignment (Sealed Orders stays vague on purpose). */
+export const fridayTeaser = (s: Special): string | null =>
+  s === 'paranoia'
+    ? 'Tomorrow: sealed orders.'
+    : s === 'tiny'
+      ? 'Tomorrow: Telegram. Four tiles, no more.'
+      : s === 'reverse'
+        ? 'Tomorrow: Reverse Turing. You are the bot.'
+        : s === 'blackout'
+          ? 'Tomorrow: Blackout. Half the tiles go dark.'
+          : null;
+
 // ---------- rank flair ----------
 /** The flair a player should wear now, or null (opted out, or no rank yet). */
 export const flairFor = async (
@@ -801,7 +813,7 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
     lineupSpecial,
     lineupAbout: contentFor(D).about,
     lineupCaseNo: caseNumber(D),
-    teaser: !demo && weekday(W) === 5 ? 'Tomorrow: sealed orders.' : null,
+    teaser: !demo && weekday(W) === 5 ? fridayTeaser(specialFor(W + 1)) : null,
     myLine,
     creditDefault: user.credit,
     flairOn: !user.flairOff,

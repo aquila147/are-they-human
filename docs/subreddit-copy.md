@@ -49,7 +49,7 @@ Every **Saturday (UTC)** the writing day is a Special Assignment. The judging da
 | 2 Jan | #27 | **Blackout** | Half the tiles are face-down until you place them. |
 | 9 Jan | #34 | **Classified** | New orders arrive Friday night. Stay sharp, Inspector. |
 
-**On Friday,** the reveal tells you what's coming: *"Tomorrow: sealed orders."*
+**On Friday,** the reveal hints at what's coming.
 
 **Sundays at 00:05 UTC:** the Office posts **Bot Bloopers**, the week's five AI lines that inspectors caught most often.
 
