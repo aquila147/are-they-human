@@ -1,11 +1,11 @@
-# CLAUDE.md — build brief for **Imposter Syndrome** (Reddit Devvit daily game)
+# CLAUDE.md — build brief for **Are They Human?** (Reddit Devvit daily game)
 
 You are building a complete, submission-ready Reddit Devvit Web game for the **Reddit "Game of the Day" 2026 hackathon**, with little help from the human. Read this whole file before writing code.
 
 ## 0. Hard facts and deadline
 
 - **Submission deadline: Wed 9 Dec 2026, 10:00 SGT (Tue 8 Dec, 18:00 PT).** Aim to finish code by **07:00 SGT** so the human has time to record a video and submit. Check the clock (`date`) at every milestone and cut scope only in the order in §12.
-- App name: **`imposter-syndrome`** (already set in package.json and devvit.json). Demo subreddit: **r/PlayImposterSyndrome** (public).
+- App name: **`are-they-human`** (display name "Are They Human?"; renamed from `imposter-syndrome`, which was taken) (already set in package.json and devvit.json). Demo subreddit: **r/PlayImposterSyndrome** (public).
 - Stack: this folder is Reddit's official `devvit-template-react` (Devvit **0.15.4**, Devvit Web, React 19, Vite, Hono-style server, Tailwind). Keep that stack.
 - Judging criteria, equal weight: **Delightful UX**, **Polish** ("as close to publishable as possible and compliant with Devvit Rules"), **Reddit-y**, **Daily Content**.
 - **NEVER run `npm run launch` or `devvit publish`.** The rules say do not submit the app for publishing. `devvit upload` and `devvit playtest` are fine.
