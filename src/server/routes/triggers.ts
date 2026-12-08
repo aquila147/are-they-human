@@ -8,10 +8,11 @@ export const triggers = new Hono();
 
 triggers.post('/on-app-install', async (c) => {
   try {
-    const { id } = await createDailyPost();
+    const { id, created } = await createDailyPost();
+    console.log(`[trigger] daily post ${created ? 'created' : 'exists'}: ${id}`);
     return c.json<TriggerResponse>({ status: 'success', message: `Case file posted: ${id}` }, 200);
   } catch (error) {
-    console.error(`Error creating post: ${error}`);
+    console.error(`[trigger] Error creating post: ${error instanceof Error ? error.stack : String(error)}`);
     return c.json<TriggerResponse>({ status: 'error', message: 'Failed to create post' }, 400);
   }
 });
