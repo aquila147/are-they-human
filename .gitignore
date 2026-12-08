@@ -15,3 +15,9 @@ session-id
 *.pem
 *.key
 .claude/settings.local.json
+
+# Local AI build notes / tool config (kept on disk, not published)
+CLAUDE.md
+AGENTS.md
+KICKOFF.md
+.claude/
