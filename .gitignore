@@ -5,3 +5,13 @@ dist
 .env*
 test-results
 docs/screens-tmp
+
+# Devvit login / local state and other secrets (never commit)
+.devvit/
+**/.devvit/
+*.token
+token
+session-id
+*.pem
+*.key
+.claude/settings.local.json
