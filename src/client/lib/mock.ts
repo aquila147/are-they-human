@@ -30,7 +30,10 @@ const randTiles = (uid: string, day: number) => {
   const base = c.aiLines[h % c.aiLines.length]!;
   const extra = ['honestly', 'lol', 'idk', 'ngl', 'anyway'].filter((t) => c.tiles.includes(t));
   const line = h % 3 === 0 ? [...base, extra[h % extra.length]!] : h % 3 === 1 ? base.slice(0, Math.max(2, base.length - 1)) : base;
-  return line.map((t) => c.tiles.indexOf(t)).filter((i) => i >= 0);
+  return line
+    .map((t) => c.tiles.indexOf(t))
+    .filter((i) => i >= 0)
+    .slice(0, forced === 'tiny' ? 4 : 12);
 };
 
 const play = async (uid: string, day: number, skill: number) => {
