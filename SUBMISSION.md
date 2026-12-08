@@ -3,7 +3,22 @@
 **App name:** are-they-human (display name "Are They Human?")
 **Demo subreddit:** r/PlayImposterSyndrome
 **Repo:** (your public GitHub URL)
-**Video:** (your < 60 s phone recording)
+**App listing:** https://developers.reddit.com/apps/are-they-human
+
+## For judges: what to expect each day
+
+A new case file posts itself in r/PlayImposterSyndrome every day at **00:00 UTC (08:00 SGT, 4 pm PT the day before)**. Play the newest post: write today's line, then judge yesterday's lineup. Your rank badge appears as your user flair after your first verdict.
+
+| Date (UTC) | Case file | What happens |
+|---|---|---|
+| Wed 9 Dec | #3 | Judge the lines players wrote on #2 |
+| Fri 11 Dec | #5 | The reveal teases *"Tomorrow: sealed orders."* |
+| **Sat 12 Dec** | **#6** | **Special Assignment: Sealed Orders.** A normal-looking writing day |
+| **Sun 13 Dec** | **#7** | Judge Saturday's lineup. It secretly has **zero bots**; the reveal says how many of you accused an innocent human. The first weekly **Bot Bloopers** post goes up at 00:05 UTC |
+| Sat 19 Dec | #13 | Special Assignment: **Telegram** (4 tiles max) |
+| Sat 26 Dec | #20 | Special Assignment: **Reverse Turing** (write like a bot) |
+
+Come back on consecutive days to build a streak and get promoted (Inspector at 3 days, Senior Inspector at 7 days with 60% accuracy).
 
 ## Tagline
 
@@ -26,7 +41,7 @@ Then the **reveal**: a receipt (+3 catch, +1 clear, −2 false accusation), your
 
 **Reddit-y.** Upvote orange vs downvote indigo stamps. Usernames only when you opt in. A pinned prompt comment where **Comment my score** replies for you ("Case file #3 · 8 pts · caught 2/2 bots · Senior Inspector"). Feed-card crowns for *Most Human* and *Robot in Disguise* (the real human everyone called a bot). Your rank becomes your **user flair** in the subreddit ("Senior Inspector · 7 days"), updated on every promotion. A weekly **Bot Bloopers** post of the AI lines the community caught most often.
 
-**Daily content.** A new case file posts itself every day at 00:00 UTC. Today's writers become tomorrow's lineup, so the community makes the content. Ranks (Trainee → Director of Verification), streaks, and a leaderboard that locks at midnight UTC bring people back. Every Saturday is a **Special Assignment** with a rotating twist: *Sealed Orders* (zero bots, and nobody is told), *Telegram* (4 tiles max), *Reverse Turing* (write like a bot; the real humans are the imposters) and *Blackout* (half the tiles face-down). Mods can spin up a demo post of any twist from the subreddit menu.
+**Daily content.** A new case file posts itself every day at 00:00 UTC. Today's writers become tomorrow's lineup, so the community makes the content. Ranks (Trainee → Director of Verification), streaks, and a leaderboard that locks at midnight UTC bring people back. Every Saturday is a **Special Assignment** with a rotating twist: *Sealed Orders* (zero bots, and nobody is told), *Telegram* (4 tiles max), *Reverse Turing* (write like a bot; the real humans are the imposters) and *Blackout* (half the tiles face-down).
 
 ## How we built it
 
