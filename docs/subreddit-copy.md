@@ -39,7 +39,7 @@ Special Assignments: every Saturday the Office changes the rules
 **Body:**
 
 ```
-Every **Saturday (UTC)** the writing day is a Special Assignment. The judging day after it (Sunday) inherits the twist. Four twists rotate weekly:
+Every **Saturday (UTC)** the writing day is a Special Assignment. The judging day after it (Sunday) inherits the twist. A different twist every week:
 
 | Saturday (UTC) | Case file | Special Assignment | What changes |
 |---|---|---|---|
