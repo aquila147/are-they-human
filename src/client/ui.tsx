@@ -7,16 +7,21 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 
 export const C = {
   ink: '#0c171a',
   ink2: '#081114',
-  panel: '#182a30',
-  panel2: '#22383f',
-  paper: '#eef3f4',
-  muted: '#a3b8bf',
+  panel: 'var(--panel)',
+  panel2: 'var(--panel-2)',
+  panel3: 'var(--panel-3)',
+  paper: 'var(--paper)',
+  text: 'var(--text)',
+  soft: 'var(--soft)',
+  muted: 'var(--muted)',
+  muted2: 'var(--muted-2)',
+  good: 'var(--good)',
   mutedInk: '#4b636a',
   orange: '#ff4500',
   orange3: '#c43500',
   indigo: '#4a63c9',
-  indigoLight: '#a7b6f2',
-  orangeLight: '#ff8b60',
+  indigoLight: 'var(--indigo-light)',
+  orangeLight: 'var(--orange-light)',
   gold: '#e5a93a',
 };
 
@@ -152,7 +157,7 @@ const GearIcon = () => (
     <rect x="3" y="0" width="2" height="8" fill="currentColor" />
     <rect x="0" y="3" width="8" height="2" fill="currentColor" />
     <rect x="1" y="1" width="6" height="6" fill="currentColor" />
-    <rect x="3" y="3" width="2" height="2" fill="#0f1b1f" />
+    <rect x="3" y="3" width="2" height="2" style={{ fill: 'var(--bg)' }} />
   </svg>
 );
 
@@ -237,7 +242,7 @@ export const HowTo = ({ onClose }: { onClose: () => void }) => (
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontWeight: 700, fontSize: 17 }}>{t}</span>
-          <span style={{ fontSize: 14, lineHeight: '18px', color: '#dbe4e7' }}>{d}</span>
+          <span style={{ fontSize: 14, lineHeight: '18px', color: C.soft }}>{d}</span>
         </span>
       </div>
     ))}

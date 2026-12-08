@@ -1,4 +1,5 @@
 import './index.css';
+import { themePref, type ThemePref } from './theme';
 
 import { StrictMode, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -329,9 +330,40 @@ export const App = () => {
 const Settings = ({ onClose, onForget, onHelp }: { onClose: () => void; onForget: () => void; onHelp: () => void }) => {
   const [sound, setSound] = useState(soundPref.get());
   const [confirm, setConfirm] = useState(false);
+  const [theme, setTheme] = useState<ThemePref>(themePref.get());
   return (
     <Sheet onClose={onClose} label="Settings">
       <h2 style={{ margin: 0, fontSize: 22 }}>Office settings</h2>
+      <p className="label">Office lights</p>
+      <div role="radiogroup" aria-label="Office lights" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+        {(
+          [
+            ['auto', 'Auto'],
+            ['light', 'Day shift'],
+            ['dark', 'Night shift'],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={theme === v}
+            className="btn"
+            style={{
+              fontSize: 15,
+              color: theme === v ? '#fff' : C.text,
+              background: theme === v ? 'var(--orange-2)' : C.panel,
+              boxShadow: `0 0 0 3px ${C.ink2}`,
+            }}
+            onClick={() => {
+              themePref.set(v);
+              setTheme(v);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <button
         type="button"
         role="switch"
@@ -349,10 +381,10 @@ const Settings = ({ onClose, onForget, onHelp }: { onClose: () => void; onForget
         How to play
       </button>
       <div className="panel" style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 14, lineHeight: '18px', color: '#dbe4e7' }}>
+        <span style={{ fontSize: 14, lineHeight: '18px', color: C.soft }}>
           Forget my lines removes every line you wrote and your leaderboard entries. It can't be undone.
         </span>
-        <button type="button" className="btn btn-dark" style={{ color: C.orangeLight }} onClick={() => (confirm ? onForget() : setConfirm(true))}>
+        <button type="button" className="btn btn-dark" style={{ color: 'var(--danger)' }} onClick={() => (confirm ? onForget() : setConfirm(true))}>
           {confirm ? 'Tap again to shred them' : 'Forget my lines'}
         </button>
       </div>

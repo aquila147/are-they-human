@@ -102,7 +102,7 @@ export const JudgeScreen = ({
             key={l.id}
             style={{
               height: 12,
-              background: i < stamps.length && i < idx ? stampColor(stamps[i]!) : i === idx ? C.paper : C.panel,
+              background: i < stamps.length && i < idx ? stampColor(stamps[i]!) : i === idx ? C.text : C.panel,
               boxShadow: `0 0 0 2px ${C.ink2}`,
             }}
           />
@@ -115,7 +115,7 @@ export const JudgeScreen = ({
           minHeight: 400,
           position: 'relative',
           background: C.panel2,
-          boxShadow: `0 0 0 3px ${C.panel}, inset 0 4px 0 #2f4a52`,
+          boxShadow: `0 0 0 3px ${C.panel}, inset 0 4px 0 ${C.panel3}`,
           overflow: 'hidden',
           touchAction: 'pan-y',
         }}
@@ -288,10 +288,10 @@ export const JudgeScreen = ({
             </button>
           </div>
         )}
-        <div aria-hidden="true" className="mono" style={{ position: 'absolute', left: 8, top: '50%', fontSize: 10, color: C.paper, writingMode: 'vertical-rl', transform: 'translateY(-50%) rotate(180deg)' }}>
+        <div aria-hidden="true" className="mono" style={{ position: 'absolute', left: 8, top: '50%', fontSize: 10, color: C.text, writingMode: 'vertical-rl', transform: 'translateY(-50%) rotate(180deg)' }}>
           ◀ Bot
         </div>
-        <div aria-hidden="true" className="mono" style={{ position: 'absolute', right: 8, top: '50%', fontSize: 10, color: C.paper, writingMode: 'vertical-rl', transform: 'translateY(-50%)' }}>
+        <div aria-hidden="true" className="mono" style={{ position: 'absolute', right: 8, top: '50%', fontSize: 10, color: C.text, writingMode: 'vertical-rl', transform: 'translateY(-50%)' }}>
           Human ▶
         </div>
       </div>
@@ -307,7 +307,7 @@ export const JudgeScreen = ({
           <span>Human</span>
         </button>
       </div>
-      <p style={{ margin: 0, textAlign: 'center', fontSize: 13, color: '#8aa1a9' }}>
+      <p style={{ margin: 0, textAlign: 'center', fontSize: 13, color: C.muted2 }}>
         {state.lineupSpecial === 'reverse'
           ? 'Reverse Turing: yesterday everyone wrote like a bot. Find the real humans hiding in the stack.'
           : 'The Office never says how many bots are in a lineup.'}

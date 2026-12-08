@@ -127,7 +127,7 @@ export const RevealScreen = ({
         <div className="panel" style={{ flex: '1 1 0', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="label">Your rank</span>
           <span style={{ fontSize: 24, fontWeight: 700 }}>#{fmt(reveal.place)}</span>
-          <span style={{ fontSize: 13, color: '#dbe4e7' }}>of {fmt(reveal.of)} so far</span>
+          <span style={{ fontSize: 13, color: C.soft }}>of {fmt(reveal.of)} so far</span>
         </div>
         {reveal.promotedTo ? (
           <div style={{ position: 'relative', flex: '1.3 1 0', background: C.gold, color: C.ink, padding: '10px 12px', boxShadow: `0 0 0 3px ${C.ink}`, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -143,7 +143,7 @@ export const RevealScreen = ({
           <div className="panel" style={{ flex: '1.3 1 0', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span className="label">Rank</span>
             <span style={{ fontSize: 19, lineHeight: '22px', fontWeight: 700 }}>{rank.title}</span>
-            <span style={{ fontSize: 13, color: '#dbe4e7' }}>
+            <span style={{ fontSize: 13, color: C.soft }}>
               {plural(rank.daysOnDuty, 'day', 'days')} · {rank.accuracy}% correct
               {rank.streak > 1 ? ` · ${rank.streak}-day streak` : ''}
             </span>
@@ -212,7 +212,7 @@ export const RevealScreen = ({
                     {l.author} · {l.accusedPct}% accused
                   </span>
                 </span>
-                <span style={{ flex: 'none', fontWeight: 700, color: right ? '#7fd17a' : C.orangeLight }}>{right ? '✓' : '✗'}</span>
+                <span style={{ flex: 'none', fontWeight: 700, color: right ? C.good : C.orangeLight }}>{right ? '✓' : '✗'}</span>
               </div>
             );
           })}

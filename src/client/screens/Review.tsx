@@ -34,7 +34,7 @@ export const ReviewScreen = ({
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <h1 style={{ margin: 0, fontSize: 24, lineHeight: '28px', fontWeight: 700 }}>Review desk</h1>
-        <p style={{ margin: 0, fontSize: 14, lineHeight: '18px', color: '#dbe4e7' }}>
+        <p style={{ margin: 0, fontSize: 14, lineHeight: '18px', color: C.soft }}>
           Tap a file to flip its stamp. Nothing counts until you file.
         </p>
       </div>

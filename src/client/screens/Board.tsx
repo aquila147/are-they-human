@@ -88,7 +88,7 @@ export const BoardScreen = ({ onBack, onError }: { onBack: () => void; onError: 
       )}
 
       {d && d.rows.length === 0 && (
-        <div className="panel" style={{ padding: '14px 12px', fontSize: 15, color: '#dbe4e7' }}>
+        <div className="panel" style={{ padding: '14px 12px', fontSize: 15, color: C.soft }}>
           {tab === 'inspectors'
             ? 'No verdicts filed yet today. Be the first on the board.'
             : 'No line has enough votes yet. Check back after a few more inspectors clock in.'}
@@ -108,7 +108,7 @@ export const BoardScreen = ({ onBack, onError }: { onBack: () => void; onError: 
                 style={{
                   width: '100%',
                   textAlign: 'left',
-                  color: C.paper,
+                  color: C.text,
                   background: C.panel,
                   border: 0,
                   padding: '8px 10px',
@@ -126,7 +126,7 @@ export const BoardScreen = ({ onBack, onError }: { onBack: () => void; onError: 
                       height: 28,
                       flex: 'none',
                       background: placeColor(r.place),
-                      color: r.place <= 3 ? C.ink : C.paper,
+                      color: r.place <= 3 ? C.ink : C.text,
                       fontWeight: 700,
                       fontSize: 15,
                       display: 'flex',

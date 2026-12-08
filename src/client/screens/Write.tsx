@@ -39,7 +39,7 @@ export const WriteScreen = ({
           {special !== 'none' && special !== 'paranoia' ? state.specialName : "Today's prompt"}
         </p>
         <h1 style={{ margin: 0, fontSize: 21, lineHeight: '25px', fontWeight: 700 }}>{state.prompt}</h1>
-        <p style={{ margin: 0, fontSize: 14, lineHeight: '18px', color: '#dbe4e7' }}>{SUBCOPY[special]}</p>
+        <p style={{ margin: 0, fontSize: 14, lineHeight: '18px', color: C.soft }}>{SUBCOPY[special]}</p>
       </div>
 
       <div className="paper" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -111,7 +111,7 @@ export const WriteScreen = ({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <p className="label">Today's tiles</p>
-          <p style={{ margin: 0, fontSize: 12, color: '#8aa1a9' }}>Tap to place · reuse freely</p>
+          <p style={{ margin: 0, fontSize: 12, color: C.muted2 }}>Tap to place · reuse freely</p>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px 5px' }}>
           {state.tiles.map((t, i) => {
