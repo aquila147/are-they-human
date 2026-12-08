@@ -47,7 +47,7 @@ Every **Saturday (UTC)** the writing day is a Special Assignment. The judging da
 | 19 Dec | #13 | **Telegram** | Four tiles. No more. Still sound human. |
 | 26 Dec | #20 | **Reverse Turing** | Today you're the bot. Write the most machine-sounding line you can. The real humans are the imposters. |
 | 2 Jan | #27 | **Blackout** | Half the tiles are face-down until you place them. |
-| 9 Jan | #34 | **Sealed Orders** | ...and round again. |
+| 9 Jan | #34 | **Classified** | New orders arrive Friday night. Stay sharp, Inspector. |
 
 **On Friday,** the reveal tells you what's coming: *"Tomorrow: sealed orders."*
 
