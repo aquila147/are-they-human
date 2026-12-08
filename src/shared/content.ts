@@ -13,7 +13,7 @@ export const GLUE = ['the', 'my', 'a', 'of', 'and', 'that', 'was', 'like', 'i', 
 export const HUMAN_FLAVOUR = ['lol', 'idk', 'ngl', 'honestly', 'anyway', "my nan's"];
 export const AI_FLAVOUR = ['certainly', 'delve', 'tapestry', 'evokes', 'nostalgic', "it's worth noting", 'profound'];
 
-export const MAX_BANK = 44;
+export const MAX_BANK = 40;
 
 type RawDay = {
   prompt: string;
