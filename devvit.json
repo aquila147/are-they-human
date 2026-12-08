@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "imposter-syndrome",
+  "name": "are-they-human",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -26,13 +26,15 @@
     "reddit": {
       "enable": true,
       "scope": "user",
-      "asUser": ["SUBMIT_COMMENT"]
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ]
     }
   },
   "menu": {
     "items": [
       {
-        "label": "Imposter Syndrome: post today's case file",
+        "label": "Are They Human?: post today's case file",
         "description": "Creates today's daily post if it doesn't exist yet",
         "location": "subreddit",
         "forUserType": "moderator",
