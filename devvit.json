@@ -73,5 +73,8 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "are_they_human_dev4"
   }
 }
