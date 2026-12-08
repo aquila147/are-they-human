@@ -24,7 +24,7 @@ Then the **reveal**: a receipt (+3 catch, +1 clear, −2 false accusation), your
 
 **Polish.** Pixel-faithful to our designs, with self-hosted pixel fonts, loading skeletons, a quiet-office empty state, error toasts, a how-to sheet, an "already filed" path straight to your reveal, light and dark themes that follow Reddit's light/dark toggle, and a settings sheet with *Forget my lines*. Tested with unit tests, a 30-player / 3-day integration sim over an in-memory Redis, and Playwright screenshots of every screen at phone and desktop sizes. Devvit Rules: no free text (predefined tile dictionaries only), a Report button on every case file, no auto-posting (score sharing is an explicit button), no runtime LLM or external fetches, and no Reddit trademarks in the branding.
 
-**Reddit-y.** Upvote orange vs downvote indigo stamps. Usernames only when you opt in. A pinned prompt comment where **Comment my score** replies for you ("Case file #3 · 8 pts · caught 2/2 bots · Senior Inspector"). Feed-card crowns for *Most Human* and *Robot in Disguise* (the real human everyone called a bot). A weekly **Bot Bloopers** post of the AI lines the community caught most often.
+**Reddit-y.** Upvote orange vs downvote indigo stamps. Usernames only when you opt in. A pinned prompt comment where **Comment my score** replies for you ("Case file #3 · 8 pts · caught 2/2 bots · Senior Inspector"). Feed-card crowns for *Most Human* and *Robot in Disguise* (the real human everyone called a bot). Your rank becomes your **user flair** in the subreddit ("Senior Inspector · 7 days"), updated on every promotion. A weekly **Bot Bloopers** post of the AI lines the community caught most often.
 
 **Daily content.** A new case file posts itself every day at 00:00 UTC. Today's writers become tomorrow's lineup, so the community makes the content. Ranks (Trainee → Director of Verification), streaks, and a leaderboard that locks at midnight UTC bring people back. Every Saturday is a **Special Assignment** with a rotating twist: *Sealed Orders* (zero bots, and nobody is told), *Telegram* (4 tiles max), *Reverse Turing* (write like a bot; the real humans are the imposters) and *Blackout* (half the tiles face-down). Mods can spin up a demo post of any twist from the subreddit menu.
 
@@ -37,7 +37,7 @@ Devvit Web: a React 19 + Vite client and a Hono server. Features used:
 - **Realtime** for the live "verdicts filed today" counter
 - **Scheduler** for the daily post and the weekly Bot Bloopers post
 - **User actions** (`runAs: 'USER'`) for the score reply
-- Menu items, forms, triggers, pinned and distinguished comments, flair
+- Menu items, forms, triggers, pinned and distinguished comments, post and user flair
 
 The game logic runs against a small Redis interface, so the same code runs on Devvit Redis in production and on an in-memory fake in tests and the dev UI harness.
 
