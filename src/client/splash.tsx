@@ -9,7 +9,14 @@ import { getJson, isMock } from './lib/api';
 import { BotIcon, C, CrownIcon, fmt, plural } from './ui';
 
 const Scene = () => (
-  <svg aria-hidden="true" width="390" height="236" viewBox="0 0 130 79" shapeRendering="crispEdges" style={{ position: 'absolute', left: 0, top: 0, display: 'block' }}>
+  <svg
+    aria-hidden="true"
+    width="390"
+    height="236"
+    viewBox="0 0 130 79"
+    shapeRendering="crispEdges"
+    style={{ position: 'absolute', left: 0, top: 0, display: 'block' }}
+  >
     <rect x="0" y="0" width="130" height="79" fill="#182a30" />
     <rect x="0" y="0" width="130" height="2" fill="#13262c" />
     <rect x="10" y="8" width="34" height="26" fill="#0f1b1f" />
@@ -39,8 +46,22 @@ const Scene = () => (
     <rect x="104" y="30" width="12" height="7" fill="#ff4500" />
     <rect x="104" y="30" width="12" height="1" fill="#ff8b60" />
     <rect x="103" y="37" width="14" height="1" fill="#0c171a" />
-    <rect x="99" y="38" width="22" height="16" fill="#ff4500" fillOpacity="0.18" />
-    <rect x="102" y="38" width="16" height="16" fill="#ff4500" fillOpacity="0.18" />
+    <rect
+      x="99"
+      y="38"
+      width="22"
+      height="16"
+      fill="#ff4500"
+      fillOpacity="0.18"
+    />
+    <rect
+      x="102"
+      y="38"
+      width="16"
+      height="16"
+      fill="#ff4500"
+      fillOpacity="0.18"
+    />
     <rect x="22" y="46" width="22" height="9" fill="#dfe8ea" />
     <rect x="21" y="44" width="22" height="9" fill="#eef3f4" />
     <rect x="21" y="44" width="8" height="2" fill="#dfe8ea" />
@@ -64,28 +85,80 @@ const Scene = () => (
   </svg>
 );
 
-const CrownCard = ({ kind, crown }: { kind: 'human' | 'robot'; crown: Crown | null }) => (
-  <div className="paper" style={{ padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+const CrownCard = ({
+  kind,
+  crown,
+  live,
+}: {
+  kind: 'human' | 'robot';
+  crown: Crown | null;
+  live: boolean;
+}) => (
+  <div
+    className="paper"
+    style={{
+      padding: '8px 10px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 4,
+      minWidth: 0,
+    }}
+  >
     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
       {kind === 'human' ? <CrownIcon /> : <BotIcon />}
-      <span className="mono" style={{ fontSize: 9, lineHeight: '10px', color: C.mutedInk }}>
-        {kind === 'human' ? 'Most Human' : 'Robot in Disguise'}
+      <span
+        className="mono"
+        style={{ fontSize: 9, lineHeight: '10px', color: C.mutedInk }}
+      >
+        {live && crown
+          ? 'Leading so far'
+          : kind === 'human'
+            ? 'Most Human'
+            : 'Robot in Disguise'}
         {crown ? ` · ${kind === 'human' ? crown.pct : 100 - crown.pct}%` : ''}
       </span>
     </div>
     {crown ? (
       <>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: '16px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
+        <p
+          style={{
+            margin: 0,
+            fontSize: 13,
+            lineHeight: '16px',
+            overflow: 'hidden',
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical',
+          }}
+        >
           "{crown.text}"
         </p>
-        <p style={{ margin: 0, fontSize: 11, color: C.mutedInk, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <p
+          style={{
+            margin: 0,
+            fontSize: 11,
+            color: C.mutedInk,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
           {crown.author}
           {kind === 'robot' ? ' · human' : ''}
         </p>
       </>
     ) : (
-      <p style={{ margin: 0, fontSize: 13, lineHeight: '16px', color: C.mutedInk }}>
-        {kind === 'human' ? 'No crown yet. Your line could take it.' : 'Nobody has been mistaken for a bot. Yet.'}
+      <p
+        style={{
+          margin: 0,
+          fontSize: 13,
+          lineHeight: '16px',
+          color: C.mutedInk,
+        }}
+      >
+        {kind === 'human'
+          ? 'No crown yet. Your line could take it.'
+          : 'Nobody has been mistaken for a bot. Yet.'}
       </p>
     )}
   </div>
@@ -108,7 +181,10 @@ export const Splash = () => {
   useEffect(() => {
     if (!d || isMock()) return;
     try {
-      const conn = connectRealtime<RealtimeCount>({ channel: d.channel, onMessage: (m) => setCount((c) => Math.max(c, m.count)) });
+      const conn = connectRealtime<RealtimeCount>({
+        channel: d.channel,
+        onMessage: (m) => setCount((c) => Math.max(c, m.count)),
+      });
       return () => {
         void conn.disconnect();
       };
@@ -117,14 +193,63 @@ export const Splash = () => {
     }
   }, [d]);
 
-  const cta = !d ? 'Clock in' : d.closed ? 'Open the archive' : d.filed ? 'See your verdict' : d.wrote ? 'Back to judging' : 'Clock in';
+  const cta = !d
+    ? 'Clock in'
+    : d.closed
+      ? 'Open the archive'
+      : d.filed
+        ? 'See your verdict'
+        : d.wrote
+          ? 'Back to judging'
+          : 'Clock in';
 
   return (
-    <div style={{ height: '100%', maxHeight: '100vh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative', maxWidth: 560, margin: '0 auto' }}>
-      <div style={{ height: 206, position: 'relative', background: '#182a30', flex: 'none', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', left: '50%', top: 0, width: 390, height: 236, marginLeft: -195 }}>
+    <div
+      style={{
+        height: '100%',
+        maxHeight: '100vh',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        position: 'relative',
+        maxWidth: 560,
+        margin: '0 auto',
+      }}
+    >
+      <div
+        style={{
+          height: 206,
+          position: 'relative',
+          background: '#182a30',
+          flex: 'none',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: 0,
+            width: 390,
+            height: 236,
+            marginLeft: -195,
+          }}
+        >
           <Scene />
-          <div className="mono" style={{ position: 'absolute', left: 252, top: 22, width: 114, textAlign: 'center', fontSize: 8, lineHeight: '8px', color: C.paper }}>
+          <div
+            className="mono"
+            style={{
+              position: 'absolute',
+              left: 252,
+              top: 22,
+              width: 114,
+              textAlign: 'center',
+              fontSize: 8,
+              lineHeight: '8px',
+              color: C.paper,
+            }}
+          >
             Human
             <br />
             Verification
@@ -132,36 +257,112 @@ export const Splash = () => {
             Office
           </div>
         </div>
-        <div style={{ position: 'absolute', left: 16, bottom: 14, display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span className="mono" style={{ fontSize: 10, background: C.ink, color: C.orange, padding: '4px 8px' }}>
+        <div
+          style={{
+            position: 'absolute',
+            left: 16,
+            bottom: 14,
+            display: 'flex',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          <span
+            className="mono"
+            style={{
+              fontSize: 10,
+              background: C.ink,
+              color: C.orange,
+              padding: '4px 8px',
+            }}
+          >
             Case file #{d?.caseNo ?? '…'}
           </span>
-          <span className="mono" style={{ fontSize: 10, background: C.ink, color: C.paper, padding: '4px 8px' }}>
+          <span
+            className="mono"
+            style={{
+              fontSize: 10,
+              background: C.ink,
+              color: C.paper,
+              padding: '4px 8px',
+            }}
+          >
             {d?.dateLabel ?? '…'}
           </span>
           {d && d.special !== 'none' && d.special !== 'paranoia' && (
-            <span className="mono" style={{ fontSize: 10, background: C.gold, color: C.ink, padding: '4px 8px' }}>
+            <span
+              className="mono"
+              style={{
+                fontSize: 10,
+                background: C.gold,
+                color: C.ink,
+                padding: '4px 8px',
+              }}
+            >
               Special Assignment
             </span>
           )}
         </div>
       </div>
-      <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: 10, padding: 16, boxSizing: 'border-box', minHeight: 0 }}>
+      <div
+        style={{
+          flex: '1 1 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+          padding: 16,
+          boxSizing: 'border-box',
+          minHeight: 0,
+        }}
+      >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <p className="label">Today's prompt</p>
           {d ? (
-            <h1 style={{ margin: 0, fontSize: 21, lineHeight: '25px', fontWeight: 700 }}>{d.prompt}</h1>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 21,
+                lineHeight: '25px',
+                fontWeight: 700,
+              }}
+            >
+              {d.prompt}
+            </h1>
           ) : err ? (
-            <h1 style={{ margin: 0, fontSize: 21, lineHeight: '25px', fontWeight: 700 }}>The office is open. Clock in to play.</h1>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 21,
+                lineHeight: '25px',
+                fontWeight: 700,
+              }}
+            >
+              The office is open. Clock in to play.
+            </h1>
           ) : (
             <div className="skel" style={{ height: 50 }} />
           )}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, padding: '0 4px 4px 0' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 12,
+            padding: '0 4px 4px 0',
+          }}
+        >
           {d ? (
             <>
-              <CrownCard kind="human" crown={d.crowns.mostHuman} />
-              <CrownCard kind="robot" crown={d.crowns.robot} />
+              <CrownCard
+                kind="human"
+                crown={d.crowns.mostHuman}
+                live={d.crowns.live}
+              />
+              <CrownCard
+                kind="robot"
+                crown={d.crowns.robot}
+                live={d.crowns.live}
+              />
             </>
           ) : (
             <>
@@ -170,13 +371,42 @@ export const Splash = () => {
             </>
           )}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14, gap: 8 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
-            <span style={{ width: 8, height: 8, background: C.orange, display: 'inline-block' }} />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: 14,
+            gap: 8,
+          }}
+        >
+          <span
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                background: C.orange,
+                display: 'inline-block',
+              }}
+            />
             {fmt(count)} verdicts filed today
           </span>
           {d?.rank && d.rank.daysOnDuty > 0 && (
-            <span style={{ color: C.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span
+              style={{
+                color: C.muted,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
               {d.rank.title} · {plural(d.rank.daysOnDuty, 'day', 'days')}
             </span>
           )}
@@ -185,7 +415,15 @@ export const Splash = () => {
           type="button"
           className="btn"
           onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
-          style={{ marginTop: 'auto', background: C.orange, color: C.ink, fontWeight: 700, fontSize: 20, padding: '12px 0', boxShadow: `0 0 0 3px ${C.ink}, 0 5px 0 3px #8f2a06` }}
+          style={{
+            marginTop: 'auto',
+            background: C.orange,
+            color: C.ink,
+            fontWeight: 700,
+            fontSize: 20,
+            padding: '12px 0',
+            boxShadow: `0 0 0 3px ${C.ink}, 0 5px 0 3px #8f2a06`,
+          }}
         >
           {cta}
         </button>

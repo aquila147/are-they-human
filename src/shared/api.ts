@@ -99,7 +99,8 @@ export type StateResponse = {
   allTime: number;
   todayPoints: number | null;
   count: number;
-  crowns: { mostHuman: Crown | null; robot: Crown | null; caseNo: number };
+  /** live: crowns are yesterday's "Leading so far" fallback, not final. */
+  crowns: { mostHuman: Crown | null; robot: Crown | null; caseNo: number; live: boolean };
   channel: string;
 };
 
@@ -110,7 +111,8 @@ export type SplashResponse = {
   prompt: string;
   special: Special;
   specialName: string;
-  crowns: { mostHuman: Crown | null; robot: Crown | null; caseNo: number };
+  /** live: crowns are yesterday's "Leading so far" fallback, not final. */
+  crowns: { mostHuman: Crown | null; robot: Crown | null; caseNo: number; live: boolean };
   count: number;
   rank: RankInfo | null;
   wrote: boolean;

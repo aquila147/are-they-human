@@ -430,6 +430,19 @@ export const writeLine = async (c: Ctx, tileIdx: number[], credit: boolean) => {
 };
 
 // ---------- crowns ----------
+/**
+ * Feed-card crowns: the final crowns for W−2; if both are empty, yesterday's lines
+ * (being judged today) as "Leading so far". The fallback is never cached.
+ */
+export const feedCrowns = async (store: Store, ns: string, W: number) => {
+  const final = await crownsFor(store, ns, W - 2, true);
+  if (final.mostHuman || final.robot)
+    return { ...final, day: W - 2, live: false };
+  const live = await crownsFor(store, ns, W - 1, false);
+  if (live.mostHuman || live.robot) return { ...live, day: W - 1, live: true };
+  return { ...final, day: W - 2, live: false };
+};
+
 const lineCrown = (l: LineHash): Crown => ({
   text: lineText(l.tiles),
   author: authorLabel(l),
@@ -783,7 +796,7 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
     else if (lu) lineup = await lineupViews(store, lu, uid);
   }
   const count = Number((await store.get(keys.count(post.ns, W))) ?? 0);
-  const crowns = await crownsFor(store, post.ns, W - 2, true);
+  const crowns = await feedCrowns(store, post.ns, W);
   const lbPoints = uid
     ? await store.zScore(keys.lb(post.ns, W), uid)
     : undefined;
@@ -827,7 +840,12 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
     allTime: uid ? ((await store.zScore(keys.lbAll(), uid)) ?? 0) : 0,
     todayPoints: lbPoints ?? null,
     count,
-    crowns: { ...crowns, caseNo: caseNumber(W - 2) },
+    crowns: {
+      mostHuman: crowns.mostHuman,
+      robot: crowns.robot,
+      caseNo: caseNumber(crowns.day),
+      live: crowns.live,
+    },
     channel: channelFor(post),
   };
 };
@@ -838,7 +856,7 @@ export const getSplash = async (c: Ctx): Promise<SplashResponse> => {
   const today = dayNumber(c.now);
   const special = specialOf(post, W);
   const user = c.uid ? await readUser(store, c.uid) : null;
-  const crowns = await crownsFor(store, post.ns, W - 2, true);
+  const crowns = await feedCrowns(store, post.ns, W);
   return {
     status: 'ok',
     caseNo: caseNumber(W),
@@ -846,7 +864,12 @@ export const getSplash = async (c: Ctx): Promise<SplashResponse> => {
     prompt: contentFor(W).prompt,
     special,
     specialName: SPECIAL_INFO[special].name,
-    crowns: { ...crowns, caseNo: caseNumber(W - 2) },
+    crowns: {
+      mostHuman: crowns.mostHuman,
+      robot: crowns.robot,
+      caseNo: caseNumber(crowns.day),
+      live: crowns.live,
+    },
     count: Number((await store.get(keys.count(post.ns, W))) ?? 0),
     rank: user ? rankInfo(user, today) : null,
     wrote: c.uid
