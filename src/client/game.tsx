@@ -307,12 +307,14 @@ export const App = () => {
     }
   };
 
-  const report = async (id: string) => {
+  const report = async (id: string): Promise<boolean> => {
     try {
       const r = await postJson<SimpleOk>('/api/report', { lineId: id });
       showToast(r.message);
+      return true;
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Could not report.');
+      onError(e instanceof Error ? e.message : 'Could not flag that line.');
+      return false;
     }
   };
 
@@ -448,7 +450,6 @@ export const App = () => {
         stamps={stamps}
         setStamps={setStamps}
         onDone={() => setScreen('review')}
-        onReport={(id) => void report(id)}
       />
     );
   } else if (screen === 'review' && lineup) {
@@ -471,6 +472,7 @@ export const App = () => {
         setStamps={setStamps}
         busy={busy}
         onFile={() => void fileVerdict()}
+        onFlag={(id) => report(id)}
       />
     );
   } else if (screen === 'board') {

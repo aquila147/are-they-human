@@ -49,7 +49,7 @@ All game logic is written against a small Redis-shaped interface. The same code 
 - The **stamp**: a 260 ms slam with ink flecks, a desk shake, the file flying off and the next one dropping in. The card follows your finger when you swipe.
 - A daily loop where **today's players become tomorrow's content**.
 - Reddit-native touches that feel earned: upvote/downvote stamp colours, rank flair, a pinned score thread, and the *Robot in Disguise* crown.
-- Polish: loading skeletons, a quiet-office empty state, report buttons (three reports hide a line), *Forget my lines*, light and dark themes, and reduced motion.
+- Polish: loading skeletons, a quiet-office empty state, off-topic flags on the review desk (three flags hide a line), always-available connecting words, *Forget my lines*, light and dark themes, and reduced motion.
 
 ## What we learned
 

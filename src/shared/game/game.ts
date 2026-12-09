@@ -803,7 +803,9 @@ export const getState = async (c: Ctx): Promise<StateResponse> => {
     glue: cd.tiles.map(isGlue),
     blackout:
       special === 'blackout'
-        ? blackoutMask(cd.tiles.length, uid ?? 'anon', W)
+        ? blackoutMask(cd.tiles.length, uid ?? 'anon', W).filter(
+            (i) => !isGlue(cd.tiles[i]!)
+          ) // connectors stay face-up
         : [],
     maxTiles: maxTiles(special),
     minTiles: MIN_TILES,

@@ -146,7 +146,7 @@ export const createApi = (deps: ApiDeps) => {
       await reportLine(await deps.ctx(), body.lineId);
       return c.json<SimpleOk>({
         status: 'ok',
-        message: 'Reported. Thanks, Inspector.',
+        message: 'Flagged as off-topic. Thanks, Inspector.',
       });
     } catch (e) {
       return fail(c, e);

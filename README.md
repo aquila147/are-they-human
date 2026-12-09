@@ -35,7 +35,7 @@ Come back tomorrow: your line goes into tomorrow's lineup, and the ranks only cl
   - Mods can create a demo post for any twist (*Create demo post: Special Assignment…*), which uses its own data so it never touches the real daily game.
 - **Score sharing, Reddit style**: each daily post gets one pinned prompt comment; **Comment my score** (an explicit button, never automatic) replies to it as you: `Case file #3 · 8 pts · caught 2/2 bots · Senior Inspector`.
 - **Bot Bloopers**: every Sunday the app posts the 5 AI lines inspectors caught most often that week. Only AI lines, never a player's line.
-- **Safe by design**: no free text anywhere, only predefined tiles. Every case file has a Report button (3 reports hide a line). Usernames are only shown if the author opts in. *Forget my lines* deletes your lines and leaderboard entries.
+- **Safe by design**: no free text anywhere, only predefined tiles. Every case file can be flagged as off-topic from the review desk (3 flags hide a line). Every day's bank includes a set of connecting words, in their own collapsible section, so lines are easy to build. Usernames are only shown if the author opts in. *Forget my lines* deletes your lines and leaderboard entries.
 
 ## How the AI lines were made
 

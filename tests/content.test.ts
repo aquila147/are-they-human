@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CONTENT, contentFor, contentIndex, MAX_BANK } from '../src/shared/content';
+import {
+  CONTENT,
+  contentFor,
+  contentIndex,
+  GLUE,
+  isGlue,
+  MAX_BANK,
+} from '../src/shared/content';
 import { SEED_DAYS } from '../src/shared/seed-lines.generated';
 import { dayNumber, EPOCH_DAY, specialFor } from '../src/shared/rules';
 
@@ -20,17 +27,23 @@ describe('content integrity', () => {
     for (const c of CONTENT) {
       const bank = new Set(c.tiles);
       for (const line of [...c.aiLines, ...c.seedLines]) {
-        for (const t of line) expect(bank.has(t), `day ${c.index}: "${t}" missing`).toBe(true);
+        for (const t of line)
+          expect(bank.has(t), `day ${c.index}: "${t}" missing`).toBe(true);
       }
     }
   });
 
-  it('tile banks are unique and capped (unless seed lines need more)', () => {
+  it('tile banks are unique, always carry every connector, and cap content words', () => {
     for (const c of CONTENT) {
       expect(new Set(c.tiles).size).toBe(c.tiles.length);
-      const required = new Set([...c.aiLines.flat(), ...c.seedLines.flat()]).size;
-      expect(c.tiles.length).toBeLessThanOrEqual(Math.max(MAX_BANK, required));
-      expect(c.tiles.length).toBeGreaterThanOrEqual(30);
+      for (const g of GLUE)
+        expect(c.tiles, `day ${c.index} missing "${g}"`).toContain(g);
+      const content = c.tiles.filter((t) => !isGlue(t));
+      const required = new Set(
+        [...c.aiLines.flat(), ...c.seedLines.flat()].filter((t) => !isGlue(t))
+      ).size;
+      expect(content.length).toBeLessThanOrEqual(Math.max(MAX_BANK, required));
+      expect(content.length).toBeGreaterThanOrEqual(20);
     }
   });
 
@@ -41,7 +54,9 @@ describe('content integrity', () => {
         expect(l.length).toBeGreaterThanOrEqual(2);
         expect(l.length).toBeLessThanOrEqual(12);
       }
-      expect(c.aiLines.filter((l) => l.length <= 4).length).toBeGreaterThanOrEqual(2);
+      expect(
+        c.aiLines.filter((l) => l.length <= 4).length
+      ).toBeGreaterThanOrEqual(2);
       const day = EPOCH_DAY + c.index;
       if (specialFor(day) !== 'none' || c.index === 5 || c.index === 12) {
         for (const l of c.aiLines) expect(l.length).toBeLessThanOrEqual(4);

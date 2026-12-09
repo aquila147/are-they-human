@@ -292,6 +292,49 @@ button {
   }
 }
 
+/* ---------- collapsible tile sections ---------- */
+.section-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  box-shadow: 0 0 0 2px var(--ink-2);
+}
+.section-toggle[aria-expanded='true'] {
+  color: var(--text);
+}
+
+/* ---------- review desk flag ---------- */
+.flag-btn {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-ink);
+  font-family: var(--mono);
+  font-size: 9px;
+  text-align: left;
+  text-decoration: underline;
+}
+.flag-btn[aria-pressed='true'] {
+  color: var(--orange-3);
+  text-decoration: none;
+}
+.flag-btn:disabled {
+  cursor: default;
+}
+
 /* ---------- toggles ---------- */
 .toggle {
   display: flex;
